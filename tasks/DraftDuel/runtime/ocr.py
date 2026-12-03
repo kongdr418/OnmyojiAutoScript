@@ -18,6 +18,17 @@ class DraftDuelOcrMixin:
             self._v6_ocr_model = False
         return self._v6_ocr_model
 
+    def _ocr_crop(self, crop) -> tuple[str, float]:
+        """对任意裁剪区域用 v6-small 识别，返回 (text, score)。"""
+        model = self._load_v6_ocr()
+        if model and crop is not None and crop.size > 0:
+            try:
+                text, score = model.recognize_single(crop)
+                return text.strip(), float(score)
+            except Exception as e:
+                logger.warning(f'DraftDuel: v6 crop OCR failed: {e}')
+        return '', 0.0
+
     def _ocr_text(self, rule) -> str:
         """协同用 v6-small 识别，加载失败就回退到共享的 v2 服务。"""
         model = self._load_v6_ocr()

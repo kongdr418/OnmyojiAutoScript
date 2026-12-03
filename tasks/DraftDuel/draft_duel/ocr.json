@@ -223,5 +223,239 @@
     "method": "Default",
     "keyword": "",
     "description": "阵容详情第5个防御"
+  },
+  {
+    "itemName": "offer_panel_label_1",
+    "roiFront": "150,282,125,28",
+    "roiBack": "150,282,125,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板展开判定（攻击标签）"
+  },
+  {
+    "itemName": "offer_panel_label_2",
+    "roiFront": "524,282,125,28",
+    "roiBack": "524,282,125,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板展开判定（攻击标签）"
+  },
+  {
+    "itemName": "offer_1_attack",
+    "roiFront": "315,282,97,28",
+    "roiBack": "315,282,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-攻击"
+  },
+  {
+    "itemName": "offer_1_hp",
+    "roiFront": "315,311,97,28",
+    "roiBack": "315,311,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-生命"
+  },
+  {
+    "itemName": "offer_1_defense",
+    "roiFront": "315,340,97,28",
+    "roiBack": "315,340,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-防御"
+  },
+  {
+    "itemName": "offer_1_speed",
+    "roiFront": "315,369,97,28",
+    "roiBack": "315,369,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-速度"
+  },
+  {
+    "itemName": "offer_1_crit",
+    "roiFront": "315,398,97,28",
+    "roiBack": "315,398,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-暴击"
+  },
+  {
+    "itemName": "offer_1_crit_dmg",
+    "roiFront": "315,427,97,28",
+    "roiBack": "315,427,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-暴击伤害"
+  },
+  {
+    "itemName": "offer_1_hit",
+    "roiFront": "315,456,97,28",
+    "roiBack": "315,456,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-效果命中"
+  },
+  {
+    "itemName": "offer_1_resist",
+    "roiFront": "315,485,97,28",
+    "roiBack": "315,485,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡1号面板-效果抵抗"
+  },
+  {
+    "itemName": "offer_2_attack",
+    "roiFront": "689,282,97,28",
+    "roiBack": "689,282,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-攻击"
+  },
+  {
+    "itemName": "offer_2_hp",
+    "roiFront": "689,311,97,28",
+    "roiBack": "689,311,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-生命"
+  },
+  {
+    "itemName": "offer_2_defense",
+    "roiFront": "689,340,97,28",
+    "roiBack": "689,340,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-防御"
+  },
+  {
+    "itemName": "offer_2_speed",
+    "roiFront": "689,369,97,28",
+    "roiBack": "689,369,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-速度"
+  },
+  {
+    "itemName": "offer_2_crit",
+    "roiFront": "689,398,97,28",
+    "roiBack": "689,398,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-暴击"
+  },
+  {
+    "itemName": "offer_2_crit_dmg",
+    "roiFront": "689,427,97,28",
+    "roiBack": "689,427,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-暴击伤害"
+  },
+  {
+    "itemName": "offer_2_hit",
+    "roiFront": "689,456,97,28",
+    "roiBack": "689,456,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-效果命中"
+  },
+  {
+    "itemName": "offer_2_resist",
+    "roiFront": "689,485,97,28",
+    "roiBack": "689,485,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡2号面板-效果抵抗"
+  },
+  {
+    "itemName": "offer_3_attack",
+    "roiFront": "1063,282,97,28",
+    "roiBack": "1063,282,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-攻击"
+  },
+  {
+    "itemName": "offer_3_hp",
+    "roiFront": "1063,311,97,28",
+    "roiBack": "1063,311,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-生命"
+  },
+  {
+    "itemName": "offer_3_defense",
+    "roiFront": "1063,340,97,28",
+    "roiBack": "1063,340,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-防御"
+  },
+  {
+    "itemName": "offer_3_speed",
+    "roiFront": "1063,369,97,28",
+    "roiBack": "1063,369,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-速度"
+  },
+  {
+    "itemName": "offer_3_crit",
+    "roiFront": "1063,398,97,28",
+    "roiBack": "1063,398,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-暴击"
+  },
+  {
+    "itemName": "offer_3_crit_dmg",
+    "roiFront": "1063,427,97,28",
+    "roiBack": "1063,427,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-暴击伤害"
+  },
+  {
+    "itemName": "offer_3_hit",
+    "roiFront": "1063,456,97,28",
+    "roiBack": "1063,456,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-效果命中"
+  },
+  {
+    "itemName": "offer_3_resist",
+    "roiFront": "1063,485,97,28",
+    "roiBack": "1063,485,97,28",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "选卡3号面板-效果抵抗"
   }
 ]

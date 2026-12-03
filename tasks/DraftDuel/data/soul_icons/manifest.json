@@ -1,0 +1,469 @@
+{
+  "source": "User-provided 阴阳师御魂素材库",
+  "reference_count": 77,
+  "cooperative_soul_count": 48,
+  "images": [
+    {
+      "name": "三味",
+      "id": 300007,
+      "file": "三味.webp",
+      "sha256": "edb46bd2ff6029ba87dd64811163ec861956644c900dd8e62c18e06abf1517ed"
+    },
+    {
+      "name": "伤魂鸟",
+      "id": 300029,
+      "file": "伤魂鸟.webp",
+      "sha256": "1683bb24c79299cd7e6b40d519846d41ab43f406e73d8729cf589a6026cadac3"
+    },
+    {
+      "name": "元兴寺",
+      "id": 300089,
+      "file": "元兴寺.webp",
+      "sha256": "e5aabad1e7931e9b6a584662e2bdd5dc6138700f9f45dc58a0fbfc94745f953c"
+    },
+    {
+      "name": "八咫镜",
+      "id": null,
+      "file": "八咫镜.webp",
+      "sha256": "2f6a32fbd3aa50291d6739d8ec2d057d16adad15d2f00f29b5241cb29825f60c"
+    },
+    {
+      "name": "共潜",
+      "id": 300080,
+      "file": "共潜.webp",
+      "sha256": "978c1582b4fa7dc22d2430d0e517f34d23596733c20ea34a6d4e7539a0e1d9d5"
+    },
+    {
+      "name": "兵主部",
+      "id": 300074,
+      "file": "兵主部.webp",
+      "sha256": "47d2e31d3256ca1c45773a36f450bce6da18de79aeb4bdb736ca445772df382f"
+    },
+    {
+      "name": "出世螺",
+      "id": 300084,
+      "file": "出世螺.webp",
+      "sha256": "691b5f259d96a1671fecef2ecb0e4b58e9351a3508a28e8417319e192de28e8d"
+    },
+    {
+      "name": "反枕",
+      "id": 300011,
+      "file": "反枕.webp",
+      "sha256": "01733b6deb403aa7a10d032208de67af273313c466f5556f6d332d91a232c513"
+    },
+    {
+      "name": "叠叩",
+      "id": null,
+      "file": "叠叩.webp",
+      "sha256": "022b6e65b7b566ab814bbfa3f4f1e206671bab91d340aabd4d9a25ef22a0b431"
+    },
+    {
+      "name": "土蜘蛛",
+      "id": null,
+      "file": "土蜘蛛.webp",
+      "sha256": "2e2494f09de021ad8e1c8953369792dd6f85745acb34be229bb84d93c39c8ca4"
+    },
+    {
+      "name": "地藏像",
+      "id": 300003,
+      "file": "地藏像.webp",
+      "sha256": "aef84c65999704cb2041c815c435bbd7bf1e765b2a2e7bedb33c4703f941b719"
+    },
+    {
+      "name": "地震鲶",
+      "id": null,
+      "file": "地震鲶.webp",
+      "sha256": "605a7119eaa28094f9ce31cc2cf4d7baeb5366234cd9cbfa81c91bf920d14b3d"
+    },
+    {
+      "name": "夜啼石",
+      "id": null,
+      "file": "夜啼石.webp",
+      "sha256": "d108702de5a16145ac1fbbea30062be44823ae68bcc10610865c97478d5ec0ee"
+    },
+    {
+      "name": "夜荒魂",
+      "id": null,
+      "file": "夜荒魂.webp",
+      "sha256": "e353b39409136024ff4ebc6970aa043231b504d329ab112fcdd5d4d020e394ca"
+    },
+    {
+      "name": "夜送犬",
+      "id": null,
+      "file": "夜送犬.webp",
+      "sha256": "b655184d363d2b7e6f9fd0c49096736cbf4b6602e42b1761ead6cbda6f3187ee"
+    },
+    {
+      "name": "天羽羽斩",
+      "id": null,
+      "file": "天羽羽斩.webp",
+      "sha256": "e94f1e673b24e9b915bc21ae87fcdfd7f9e717c2d310f2a83884e8f449cfff6c"
+    },
+    {
+      "name": "奉海图",
+      "id": null,
+      "file": "奉海图.webp",
+      "sha256": "b29c74b8195ecf05f6f84e78a839b01a5d4c833290cead84e63b97ce237f095d"
+    },
+    {
+      "name": "尘冢",
+      "id": null,
+      "file": "尘冢.webp",
+      "sha256": "d8d2aa21d9122f5ea0c168ae697cfa3bb33ee470ee0271c03e10517e5f92d32d"
+    },
+    {
+      "name": "幽谷响",
+      "id": 300049,
+      "file": "幽谷响.webp",
+      "sha256": "d40b49c6f233805ef699c486056646b3100f5c7b8ae5217adecc7f960c02f3f3"
+    },
+    {
+      "name": "应声虫",
+      "id": 300088,
+      "file": "应声虫.webp",
+      "sha256": "686f9b2683831ef668a9bf42aa46ad130366b63eb67e93db676c1ff8d57bb390"
+    },
+    {
+      "name": "御神木",
+      "id": null,
+      "file": "御神木.webp",
+      "sha256": "1ebf91f38e5ae599d49ad323a51fa94627a3a7d637d3a99312bd2401601500d2"
+    },
+    {
+      "name": "心眼",
+      "id": 300022,
+      "file": "心眼.webp",
+      "sha256": "3578a9b60656abe5db06b72dcbd98d1fd33f63f03e11525f8feed209406a8978"
+    },
+    {
+      "name": "恶楼",
+      "id": 300081,
+      "file": "恶楼.webp",
+      "sha256": "ce845a05ad40fa24beeb4516392d686b4d15c7849a56e4c81952fb1ff33618ea"
+    },
+    {
+      "name": "招财猫",
+      "id": 300010,
+      "file": "招财猫.webp",
+      "sha256": "5ea9c87ad8028b5ea9476fdda0727c4ef6c0c3da1f56f658ef2f293016648a21"
+    },
+    {
+      "name": "日女巳时",
+      "id": 300013,
+      "file": "日女巳时.webp",
+      "sha256": "85d382f7a251f77f230ace84434dc4ca9bcd35af0c08f2ae6a2d285e525f9e88"
+    },
+    {
+      "name": "月之石",
+      "id": null,
+      "file": "月之石.webp",
+      "sha256": "97c975534409d8687e55141fa0a7668359007d78a8bbaf6fa45f6e7be94bbc9b"
+    },
+    {
+      "name": "木魅",
+      "id": 300023,
+      "file": "木魅.webp",
+      "sha256": "4135d600233d9ae8db4877db5043f82b8674ba34b3c02b37e999d2e1e3abd9da"
+    },
+    {
+      "name": "村正",
+      "id": null,
+      "file": "村正.webp",
+      "sha256": "358ca5953d1062581135c01b3c62645313a82117e1a169a86f69cd19b1706e5d"
+    },
+    {
+      "name": "树妖",
+      "id": 300024,
+      "file": "树妖.webp",
+      "sha256": "db50d2c889cdebc6e9f125ccac501be05edec5eca4507307e4573232554836c8"
+    },
+    {
+      "name": "油赤子",
+      "id": null,
+      "file": "油赤子.webp",
+      "sha256": "c8d0d2bd2061fafc1eb491832ae91b6be699889ab14e814627c1ab815c8aca2a"
+    },
+    {
+      "name": "海月火玉",
+      "id": 300083,
+      "file": "海月火玉.webp",
+      "sha256": "2d6dd9c8ae4311b8becc2304afd88ce5532a4debc81c0ef7c1f2d5ace81290d2"
+    },
+    {
+      "name": "涂佛",
+      "id": 300076,
+      "file": "涂佛.webp",
+      "sha256": "5be2e2288f4f7a4771234a4f75aee1a417c417d11eb1026a64a1564c914091e7"
+    },
+    {
+      "name": "涅槃之火",
+      "id": 300006,
+      "file": "涅槃之火.webp",
+      "sha256": "67d2155e91d74be6b90273dced77b0bd7871f7b9f99c7d42eccbb623406cbea0"
+    },
+    {
+      "name": "火之车",
+      "id": 300085,
+      "file": "火之车.webp",
+      "sha256": "66bb2a3d6b2dba7f7a96f2e4389a4d68f74b694d40f9befbddbd94c6c2246704"
+    },
+    {
+      "name": "火灵",
+      "id": 300019,
+      "file": "火灵.webp",
+      "sha256": "b92411f243567efe048caaecb1d2eb85294677437c1cd1538124a5ee7bd54a86"
+    },
+    {
+      "name": "片叶之苇",
+      "id": null,
+      "file": "片叶之苇.webp",
+      "sha256": "b8f8ca2c077a624c46757ffb0f97c80f9e8f610c0ea668fee90c11cc9c946285"
+    },
+    {
+      "name": "狂骨",
+      "id": 300048,
+      "file": "狂骨.webp",
+      "sha256": "0eacb0166193e4e6438c7910fd1949765441518c2d94542b25e0d7fb91498cf4"
+    },
+    {
+      "name": "狰",
+      "id": 300018,
+      "file": "狰.webp",
+      "sha256": "592f92e22bac99e5ca7d3fa36b083c7fb2e9d6440b8d1494e103311d1cada1b3"
+    },
+    {
+      "name": "珍珠",
+      "id": 300032,
+      "file": "珍珠.webp",
+      "sha256": "4e8a7e29c41e0d94e2b2e169132655d4d69a61dffd4e7dd7ca1c89e7db767fa4"
+    },
+    {
+      "name": "破势",
+      "id": 300030,
+      "file": "破势.webp",
+      "sha256": "8153e6611f92a6bb2dbf439c8e62d216b41a2ee2a754b07c29a76d0bf62bd226"
+    },
+    {
+      "name": "神足",
+      "id": null,
+      "file": "神足.webp",
+      "sha256": "10ab5d260d37fd1cd66816d5893f941012fc9291d8928ffdb8106ac5f5f7f9d0"
+    },
+    {
+      "name": "稻荷穗箭",
+      "id": null,
+      "file": "稻荷穗箭.webp",
+      "sha256": "ecf87e6aa1d7c013042fdef83e60681a89afcf7df3557c0d4cc45b51b03953a3"
+    },
+    {
+      "name": "空蝉",
+      "id": null,
+      "file": "空蝉.webp",
+      "sha256": "3d9727bb2a95f01ede4de36927e40dbee1239ccbf6afec3d148f94d8cc3b2e52"
+    },
+    {
+      "name": "纺缘锤",
+      "id": null,
+      "file": "纺缘锤.webp",
+      "sha256": "b3dfff78a6d9e1804be0dcc10aa52214c609e497043af24e175b8785f1ea845f"
+    },
+    {
+      "name": "网切",
+      "id": 300026,
+      "file": "网切.webp",
+      "sha256": "090848f3b0cc6357d199fec7538c39bcb5f59261e4961e7f9edd2f2cbec74734"
+    },
+    {
+      "name": "罗刹",
+      "id": null,
+      "file": "罗刹.webp",
+      "sha256": "1b0b928bb2a56b842de46de5a6cfbe2b066ea2e27d4a8b2836c60b4d2feec176"
+    },
+    {
+      "name": "胧车",
+      "id": null,
+      "file": "胧车.webp",
+      "sha256": "bc4e4887683c1729570babc3dd02e4356fd4aae01377d067e5a89b120b9a6624"
+    },
+    {
+      "name": "荒骷髅",
+      "id": null,
+      "file": "荒骷髅.webp",
+      "sha256": "6ff395f014f1af6775c4f913f3f000cd3d799bed7f248c6f8bff72f5269b98b7"
+    },
+    {
+      "name": "薙魂",
+      "id": 300021,
+      "file": "薙魂.webp",
+      "sha256": "c1f37f2c28222a3f8416ead31a6e10087ae1124da0a23871df71872dcddac948"
+    },
+    {
+      "name": "蚌精",
+      "id": 300034,
+      "file": "蚌精.webp",
+      "sha256": "19218ef0641dcd90856f46b1a91c6a3f393901d89ce3fc024a1eff4e75453b47"
+    },
+    {
+      "name": "蜃气楼",
+      "id": null,
+      "file": "蜃气楼.webp",
+      "sha256": "e2b24749b5626782236752104b3fcf114ceb89a2772cb415882baf7dc4a0f0e4"
+    },
+    {
+      "name": "蝠翼",
+      "id": 300004,
+      "file": "蝠翼.webp",
+      "sha256": "194d0494fa2806591a424796528f1bb5f01ca9b121f0f7d12e4b0638a2601f70"
+    },
+    {
+      "name": "被服",
+      "id": 300009,
+      "file": "被服.webp",
+      "sha256": "c4a60bc249909c350817377084994902cac08bdc08ad56aab9924487cd2bccb6"
+    },
+    {
+      "name": "要石",
+      "id": null,
+      "file": "要石.webp",
+      "sha256": "c90dfcfcdab52f61013dbbfab02dc48c5e4b27c0f72fd6e7b3c88c2dc1c0cc10"
+    },
+    {
+      "name": "见切斩",
+      "id": null,
+      "file": "见切斩.webp",
+      "sha256": "76695316ffcb06b5ae41f46b01c27288952ac03e57ecf3f958b7739490cd666f"
+    },
+    {
+      "name": "见谛道",
+      "id": null,
+      "file": "见谛道.webp",
+      "sha256": "3bbd1e08eb59e3665e10b76be8aef0cbde91e4efc3b80491da2fcd0883451cb8"
+    },
+    {
+      "name": "贝吹坊",
+      "id": 300082,
+      "file": "贝吹坊.webp",
+      "sha256": "d95c7e63d6dee843094d21258a681e424720de7d0c5b4893abb97eef2741ee90"
+    },
+    {
+      "name": "轮入道",
+      "id": 300012,
+      "file": "轮入道.webp",
+      "sha256": "814e62ad682b8f4b8b5ebbb56598fdf190bd29b81907e2934499aaebaa8ca4e2"
+    },
+    {
+      "name": "返魂香",
+      "id": 300039,
+      "file": "返魂香.webp",
+      "sha256": "02fc2ae321b0f33bbf04182191291150d6a4767ab934734a1b82027c7cf0ba66"
+    },
+    {
+      "name": "遗念火",
+      "id": 300079,
+      "file": "遗念火.webp",
+      "sha256": "465ebe36b3f6c63ba2b4cd8aa9d31a5ff49bbe5648a105b31ab643df9b02d407"
+    },
+    {
+      "name": "针女",
+      "id": 300036,
+      "file": "针女.webp",
+      "sha256": "c720bf75e7bc1363e01f9c26a14b73c5298613bd9e238ad2116d4372693d51fd"
+    },
+    {
+      "name": "钓瓶火",
+      "id": 300090,
+      "file": "钓瓶火.webp",
+      "sha256": "7324c0627061bc5fd52d7711cdf8036139de7dc4fea8085130241636f10ac0a0"
+    },
+    {
+      "name": "钟灵",
+      "id": 300015,
+      "file": "钟灵.webp",
+      "sha256": "c15933c2d6fb4c039b5ca3cdb55bd8bae87311873573dd6b1a8afae150f9ec1e"
+    },
+    {
+      "name": "镇墓兽",
+      "id": 300031,
+      "file": "镇墓兽.webp",
+      "sha256": "9334b3282187f5c9fd25a1c5e71ac4f76ef9fd02b33ac5544515c7f6189c98b0"
+    },
+    {
+      "name": "镜姬",
+      "id": 300014,
+      "file": "镜姬.webp",
+      "sha256": "1d7c8f076a1debe0e149ee53c7b8de9afef568615a4f8adc90c4355d08b9039d"
+    },
+    {
+      "name": "阴摩罗",
+      "id": 300027,
+      "file": "阴摩罗.webp",
+      "sha256": "91a475e3c5e11a09f6279b3f16adfe53b0b127b261af111ba0b95bc1de90917f"
+    },
+    {
+      "name": "隐念",
+      "id": 300086,
+      "file": "隐念.webp",
+      "sha256": "0599e1cbfce68ff90f835afc29f2c035196c02be28579abc543405bac9d6dbca"
+    },
+    {
+      "name": "雨降",
+      "id": null,
+      "file": "雨降.webp",
+      "sha256": "32c63b4a161e90c16e460aafa759eaa2c3bc3d7593f972195a19cd9489630ae9"
+    },
+    {
+      "name": "雪幽魂",
+      "id": 300002,
+      "file": "雪幽魂.webp",
+      "sha256": "d6759686a361b5f33101691ca909a0e38c4aabf244f77e6520e40460aa7dffaf"
+    },
+    {
+      "name": "青女房",
+      "id": 300075,
+      "file": "青女房.webp",
+      "sha256": "e83d553220fb2b67d47a2c4c4ef30f9e17af99d0f7fa6643822731723842acc4"
+    },
+    {
+      "name": "预言星盘",
+      "id": null,
+      "file": "预言星盘.webp",
+      "sha256": "5fd3c54a6a5f3bf4d019c6c4f36acadd604369433743d3550effe5801eeafc38"
+    },
+    {
+      "name": "飞缘魔",
+      "id": 300073,
+      "file": "飞缘魔.webp",
+      "sha256": "61dec53e57382829ecb5259df6c5d00914333180f6381de484b00ec1383eebbb"
+    },
+    {
+      "name": "骰子鬼",
+      "id": 300033,
+      "file": "骰子鬼.webp",
+      "sha256": "b19ff6f2f51e759a1b49c16fafc46345af7b9ed9c92967f9c65eea3717f2f9fa"
+    },
+    {
+      "name": "鬼灵歌伎",
+      "id": null,
+      "file": "鬼灵歌伎.webp",
+      "sha256": "e0664b8255e0f7d887e4a5e89f0cf42f88439b339cbfbb3ae2cbdfd3fce9f3ff"
+    },
+    {
+      "name": "魅妖",
+      "id": 300035,
+      "file": "魅妖.webp",
+      "sha256": "983928ec4fe76f273375b8b6e149597d4d4ca9ddf92e541c24d2c0b6e665e761"
+    },
+    {
+      "name": "魍魉之匣",
+      "id": 300008,
+      "file": "魍魉之匣.webp",
+      "sha256": "1ae4144004cdc8ec50fa322fd736d842ef9286072ef37c5bb313b649a129369b"
+    },
+    {
+      "name": "鸣屋",
+      "id": 300020,
+      "file": "鸣屋.webp",
+      "sha256": "72bb8c967b162280a40816d18a19fd813e3cd2370dc6b80e86253dd86937642a"
+    }
+  ]
+}

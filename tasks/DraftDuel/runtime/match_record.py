@@ -29,16 +29,25 @@ class RealMatchRecorder:
         }
         self.saved = False
 
-    def record_draft_pick(self, index, offers, chosen):
-        self.data['draft']['rounds'].append({
+    def record_draft_pick(self, index, offers, chosen, offer_details=None, chosen_detail=None):
+        entry = {
             'pick': int(index),
             'offers': list(offers or []),
             'chosen': chosen,
-        })
+        }
+        if offer_details:
+            entry['offer_details'] = list(offer_details)
+        if chosen_detail:
+            entry['chosen_detail'] = dict(chosen_detail)
+        self.data['draft']['rounds'].append(entry)
 
-    def record_draft(self, own, mate=None):
+    def record_draft(self, own, mate=None, own_details=None, mate_details=None):
         self.data['draft']['own'] = list(own or [])
         self.data['draft']['mate'] = list(mate or [])
+        if own_details:
+            self.data['draft']['own_details'] = list(own_details)
+        if mate_details:
+            self.data['draft']['mate_details'] = list(mate_details)
 
     def record_battle_plan(self, own_plan, mate_plan=None):
         self.data['battles'].append({

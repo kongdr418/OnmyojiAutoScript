@@ -69,7 +69,7 @@ class DraftDuelCooperationMixin:
                 except Exception as e:
                     logger.warning(f'DraftDuel: share reset failed: {e}')
 
-    def _draft_share_write(self, names, offers=(), round_number=None):
+    def _draft_share_write(self, names, offers=(), round_number=None, own_details=None, offer_details=None):
         """选卡阶段单独交换进度，不把未选满的名单标为可上场。"""
         role = self._configured_role()
         try:
@@ -78,6 +78,10 @@ class DraftDuelCooperationMixin:
             payload = {'names': list(names), 'offers': list(offers),
                        'round': round_number, 'started': self._draft_started_at,
                        'ts': time.time()}
+            if own_details:
+                payload['own_details'] = list(own_details)
+            if offer_details:
+                payload['offer_details'] = list(offer_details)
             temporary = path.with_suffix('.tmp')
             temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
             temporary.replace(path)
@@ -106,23 +110,39 @@ class DraftDuelCooperationMixin:
             offers = [normalize_name(raw) for raw in payload.get('offers', [])]
             return {'names': list(dict.fromkeys(name for name in names if name))[:5],
                     'offers': offers if len(offers) == 3 and all(offers) and len(set(offers)) == 3 else [],
+                    'own_details': payload.get('own_details') or [],
+                    'offer_details': payload.get('offer_details') or [],
                     'round': payload.get('round')}
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             return {}
 
-    def _duel_share_write(self, names):
+    def _duel_share_write(self, names, details=None):
         if not names:
             return
         role = self._configured_role()
+        if details is None:
+            details = getattr(self, '_team_details', None)
         try:
             DUEL_SHARE_DIR.mkdir(parents=True, exist_ok=True)
             payload = {'role': role, 'names': list(names),
                        'ts': time.time(), 'state': 'ready'}
+            if details:
+                payload['details'] = list(details)
             (DUEL_SHARE_DIR / f'draft_share_{role}.json').write_text(
                 json.dumps(payload, ensure_ascii=False), encoding='utf-8')
             logger.info(f'DraftDuel: share written ({role}): {list(names)}')
         except Exception as e:
             logger.warning(f'DraftDuel: share write failed: {e}')
+
+    def _duel_share_read_details(self, role: str, max_age: float = 600):
+        try:
+            data = json.loads((DUEL_SHARE_DIR / f'draft_share_{role}.json')
+                              .read_text(encoding='utf-8'))
+        except Exception:
+            return []
+        if data.get('state') != 'ready' or time.time() - float(data.get('ts') or 0) > max_age:
+            return []
+        return data.get('details') or []
 
     def _duel_share_read(self, role: str, max_age: float = 600):
         try:
@@ -153,10 +173,8 @@ class DraftDuelCooperationMixin:
         return None
 
     def _use_auto_form(self) -> bool:
-        """首局手动上阵完成后即可自动；不依赖胜负页面是否识别成功。"""
-        return self.AUTO_FORM_AFTER_FIRST and (
-            getattr(self, '_first_lineup_done', False) or getattr(self, '_battle_count', 0) >= 1
-        )
+        """只有完整完成一次 3/3 手动上阵后才允许后续自动上阵（避免首局对面秒退未上完卡导致次局自动上错）。"""
+        return self.AUTO_FORM_AFTER_FIRST and bool(getattr(self, '_first_lineup_done', False))
 
     def _is_new_round_lobby(self) -> bool:
         """固定大厅标题加未开启标志，区别于保留五张头像的小局待匹配页。"""

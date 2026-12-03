@@ -8,6 +8,11 @@ from module.logger import logger
 from tasks.DraftDuel.strategy import CATALOG, rank_picks, normalize_name
 from tasks.DraftDuel.matrix import joint_draft_choices
 from tasks.DraftDuel.runtime.model_policy import recommend_pick
+from tasks.DraftDuel.runtime.panel_reader import (
+    format_card_panel,
+    is_panel_expanded,
+    read_offer_panels,
+)
 
 
 class DraftDuelSelectionMixin:
@@ -19,6 +24,9 @@ class DraftDuelSelectionMixin:
         picked = set()
         self.picked_roles = []
         self._team = []
+        self._team_details = []
+        self._draft_offer_details = []
+        self._draft_panel_round = None
         self._draft_started_at = time.time()
         self._draft_exchange_waited = set()
         self._draft_share_write([])
@@ -30,7 +38,13 @@ class DraftDuelSelectionMixin:
                 logger.info('DraftDuel: selection finished')
                 logger.info(f'DraftDuel: lineup {self.picked_roles}')
                 if getattr(self, '_match_record', None):
-                    self._match_record.record_draft(self.picked_roles, self._duel_share_read_mate())
+                    mate_snap = self._draft_share_read_snapshot()
+                    self._match_record.record_draft(
+                        self.picked_roles,
+                        self._duel_share_read_mate(),
+                        own_details=self._team_details,
+                        mate_details=mate_snap.get('own_details'),
+                    )
                 if not self._bind_lobby_faces():
                     self.device.sleep(0.3)
                     continue
@@ -56,7 +70,14 @@ class DraftDuelSelectionMixin:
             self._draft_round = index
             # 推荐等待期间也先公开候选，供另一端策略使用。
             self._draft_offers = [normalize_name(self._role_name(slot)) for slot in range(3)]
-            self._draft_share_write(self._team, self._draft_offers, index)
+            self._ensure_and_read_offer_panels(index, seconds)
+            self._draft_share_write(
+                self._team,
+                self._draft_offers,
+                index,
+                own_details=self._team_details,
+                offer_details=self._draft_offer_details,
+            )
             if index not in self._draft_exchange_waited and (seconds <= 0 or seconds > 3):
                 self._draft_exchange_waited.add(index)
                 # 只给同机消息一个短暂交换窗口，不等待人工推荐或长期阻塞选卡。
@@ -98,9 +119,20 @@ class DraftDuelSelectionMixin:
                 continue
             self.picked_roles.append(name)
             self._team.append(name)
+            chosen_detail = None
+            if self._draft_offer_details and slot < len(self._draft_offer_details):
+                chosen_detail = dict(self._draft_offer_details[slot])
+                chosen_detail['name'] = name
+                self._team_details.append(chosen_detail)
             if getattr(self, '_match_record', None):
-                self._match_record.record_draft_pick(index, self._draft_offers, name)
-            self._draft_share_write(self._team)
+                self._match_record.record_draft_pick(
+                    index,
+                    self._draft_offers,
+                    name,
+                    offer_details=self._draft_offer_details,
+                    chosen_detail=chosen_detail,
+                )
+            self._draft_share_write(self._team, own_details=self._team_details)
             logger.info(f'DraftDuel: pick {index} slot {slot + 1} -> {name}')
             picked.add(index)
             self.device.sleep(1)
@@ -119,6 +151,37 @@ class DraftDuelSelectionMixin:
 
     def _choose_slots(self):
         return (self.C_CHOOSE_1, self.C_CHOOSE_2, self.C_CHOOSE_3)
+
+    def _ensure_and_read_offer_panels(self, index: int, seconds: int) -> list[dict]:
+        """点击任意放大镜展开三卡 8 维面板并识别面板与御魂（每轮只展开识别一次）。"""
+        if (getattr(self, '_draft_panel_round', None) == index
+                and getattr(self, '_draft_offer_details', None)
+                and all(item.get('complete') for item in self._draft_offer_details)):
+            return self._draft_offer_details
+        if 0 < seconds <= 2:
+            return getattr(self, '_draft_offer_details', []) or []
+        try:
+            expanded = is_panel_expanded(self.device.image, self._ocr_crop)
+            if not expanded:
+                for toggle in (self.C_PANEL_TOGGLE_1, self.C_PANEL_TOGGLE_2):
+                    self.click(toggle, interval=0.4)
+                    self.device.sleep(0.35)
+                    self.screenshot()
+                    if is_panel_expanded(self.device.image, self._ocr_crop):
+                        expanded = True
+                        break
+            if not expanded:
+                logger.warning(f'DraftDuel: pick {index} failed to expand offer panels')
+                return []
+            details = read_offer_panels(self.device.image, self._ocr_crop, names=self._draft_offers)
+            self._draft_offer_details = details
+            self._draft_panel_round = index
+            for card in details:
+                logger.info(f'DraftDuel: pick {index} slot {card["slot"] + 1} panel: {format_card_panel(card)}')
+            return details
+        except Exception as e:
+            logger.warning(f'DraftDuel: pick {index} offer panel read failed: {e}')
+            return []
 
     def _role_name(self, slot: int) -> str:
         """读三张卡里对应位置的名字。"""
@@ -166,7 +229,18 @@ class DraftDuelSelectionMixin:
             mate = snapshot.get('names', [])
             if getattr(self.config.draft_duel.draft_duel_config, 'use_trained_model', False):
                 role = 'captain' if self.config.draft_duel.draft_duel_config.user_status.value == 'leader' else 'member'
-                selected = recommend_pick(role, offers, team, mate)
+                same_round = snapshot.get('round') == getattr(self, '_draft_round', None)
+                selected = recommend_pick(
+                    role,
+                    offers,
+                    team,
+                    mate,
+                    offer_details=getattr(self, '_draft_offer_details', None),
+                    own_details=getattr(self, '_team_details', None),
+                    mate_details=snapshot.get('own_details'),
+                    mate_offers=snapshot.get('offers') if same_round else None,
+                    mate_offer_details=snapshot.get('offer_details') if same_round else None,
+                )
                 if selected in names:
                     logger.info(f'DraftDuel: model selected {selected}, role={role}')
                     return names.index(selected)

@@ -18,6 +18,12 @@ class DraftDuelAssets:
 	C_CHOOSE_2 = RuleClick(roi_front=(744,632,59,53), roi_back=(744,632,59,53), name="choose_2")
 	# 选择3号式神
 	C_CHOOSE_3 = RuleClick(roi_front=(1117,634,59,53), roi_back=(1117,634,59,53), name="choose_3")
+	# 选卡页1号卡放大镜（展开三卡面板）
+	C_PANEL_TOGGLE_1 = RuleClick(roi_front=(360,542,28,28), roi_back=(360,542,28,28), name="panel_toggle_1")
+	# 选卡页2号卡放大镜（展开三卡面板）
+	C_PANEL_TOGGLE_2 = RuleClick(roi_front=(734,542,28,28), roi_back=(734,542,28,28), name="panel_toggle_2")
+	# 选卡页3号卡放大镜（展开三卡面板）
+	C_PANEL_TOGGLE_3 = RuleClick(roi_front=(1107,541,28,28), roi_back=(1107,541,28,28), name="panel_toggle_3")
 	# 上阵确定按钮
 	C_FIELD_CONFIRM = RuleClick(roi_front=(1170,635,60,50), roi_back=(1170,635,60,50), name="field_confirm")
 	# 阵容详情-我的
@@ -171,6 +177,58 @@ class DraftDuelAssets:
 	O_LINEUP_DEFENSE_4 = RuleOcr(roi=(853,303,85,31), area=(853,303,85,31), mode="Single", method="Default", keyword="", name="lineup_defense_4")
 	# 阵容详情第5个防御
 	O_LINEUP_DEFENSE_5 = RuleOcr(roi=(1043,303,85,31), area=(1043,303,85,31), mode="Single", method="Default", keyword="", name="lineup_defense_5")
+	# 选卡1号面板展开判定（攻击标签）
+	O_OFFER_PANEL_LABEL_1 = RuleOcr(roi=(150,282,125,28), area=(150,282,125,28), mode="Single", method="Default", keyword="", name="offer_panel_label_1")
+	# 选卡2号面板展开判定（攻击标签）
+	O_OFFER_PANEL_LABEL_2 = RuleOcr(roi=(524,282,125,28), area=(524,282,125,28), mode="Single", method="Default", keyword="", name="offer_panel_label_2")
+	# 选卡1号面板-攻击
+	O_OFFER_1_ATTACK = RuleOcr(roi=(315,282,97,28), area=(315,282,97,28), mode="Single", method="Default", keyword="", name="offer_1_attack")
+	# 选卡1号面板-生命
+	O_OFFER_1_HP = RuleOcr(roi=(315,311,97,28), area=(315,311,97,28), mode="Single", method="Default", keyword="", name="offer_1_hp")
+	# 选卡1号面板-防御
+	O_OFFER_1_DEFENSE = RuleOcr(roi=(315,340,97,28), area=(315,340,97,28), mode="Single", method="Default", keyword="", name="offer_1_defense")
+	# 选卡1号面板-速度
+	O_OFFER_1_SPEED = RuleOcr(roi=(315,369,97,28), area=(315,369,97,28), mode="Single", method="Default", keyword="", name="offer_1_speed")
+	# 选卡1号面板-暴击
+	O_OFFER_1_CRIT = RuleOcr(roi=(315,398,97,28), area=(315,398,97,28), mode="Single", method="Default", keyword="", name="offer_1_crit")
+	# 选卡1号面板-暴击伤害
+	O_OFFER_1_CRIT_DMG = RuleOcr(roi=(315,427,97,28), area=(315,427,97,28), mode="Single", method="Default", keyword="", name="offer_1_crit_dmg")
+	# 选卡1号面板-效果命中
+	O_OFFER_1_HIT = RuleOcr(roi=(315,456,97,28), area=(315,456,97,28), mode="Single", method="Default", keyword="", name="offer_1_hit")
+	# 选卡1号面板-效果抵抗
+	O_OFFER_1_RESIST = RuleOcr(roi=(315,485,97,28), area=(315,485,97,28), mode="Single", method="Default", keyword="", name="offer_1_resist")
+	# 选卡2号面板-攻击
+	O_OFFER_2_ATTACK = RuleOcr(roi=(689,282,97,28), area=(689,282,97,28), mode="Single", method="Default", keyword="", name="offer_2_attack")
+	# 选卡2号面板-生命
+	O_OFFER_2_HP = RuleOcr(roi=(689,311,97,28), area=(689,311,97,28), mode="Single", method="Default", keyword="", name="offer_2_hp")
+	# 选卡2号面板-防御
+	O_OFFER_2_DEFENSE = RuleOcr(roi=(689,340,97,28), area=(689,340,97,28), mode="Single", method="Default", keyword="", name="offer_2_defense")
+	# 选卡2号面板-速度
+	O_OFFER_2_SPEED = RuleOcr(roi=(689,369,97,28), area=(689,369,97,28), mode="Single", method="Default", keyword="", name="offer_2_speed")
+	# 选卡2号面板-暴击
+	O_OFFER_2_CRIT = RuleOcr(roi=(689,398,97,28), area=(689,398,97,28), mode="Single", method="Default", keyword="", name="offer_2_crit")
+	# 选卡2号面板-暴击伤害
+	O_OFFER_2_CRIT_DMG = RuleOcr(roi=(689,427,97,28), area=(689,427,97,28), mode="Single", method="Default", keyword="", name="offer_2_crit_dmg")
+	# 选卡2号面板-效果命中
+	O_OFFER_2_HIT = RuleOcr(roi=(689,456,97,28), area=(689,456,97,28), mode="Single", method="Default", keyword="", name="offer_2_hit")
+	# 选卡2号面板-效果抵抗
+	O_OFFER_2_RESIST = RuleOcr(roi=(689,485,97,28), area=(689,485,97,28), mode="Single", method="Default", keyword="", name="offer_2_resist")
+	# 选卡3号面板-攻击
+	O_OFFER_3_ATTACK = RuleOcr(roi=(1063,282,97,28), area=(1063,282,97,28), mode="Single", method="Default", keyword="", name="offer_3_attack")
+	# 选卡3号面板-生命
+	O_OFFER_3_HP = RuleOcr(roi=(1063,311,97,28), area=(1063,311,97,28), mode="Single", method="Default", keyword="", name="offer_3_hp")
+	# 选卡3号面板-防御
+	O_OFFER_3_DEFENSE = RuleOcr(roi=(1063,340,97,28), area=(1063,340,97,28), mode="Single", method="Default", keyword="", name="offer_3_defense")
+	# 选卡3号面板-速度
+	O_OFFER_3_SPEED = RuleOcr(roi=(1063,369,97,28), area=(1063,369,97,28), mode="Single", method="Default", keyword="", name="offer_3_speed")
+	# 选卡3号面板-暴击
+	O_OFFER_3_CRIT = RuleOcr(roi=(1063,398,97,28), area=(1063,398,97,28), mode="Single", method="Default", keyword="", name="offer_3_crit")
+	# 选卡3号面板-暴击伤害
+	O_OFFER_3_CRIT_DMG = RuleOcr(roi=(1063,427,97,28), area=(1063,427,97,28), mode="Single", method="Default", keyword="", name="offer_3_crit_dmg")
+	# 选卡3号面板-效果命中
+	O_OFFER_3_HIT = RuleOcr(roi=(1063,456,97,28), area=(1063,456,97,28), mode="Single", method="Default", keyword="", name="offer_3_hit")
+	# 选卡3号面板-效果抵抗
+	O_OFFER_3_RESIST = RuleOcr(roi=(1063,485,97,28), area=(1063,485,97,28), mode="Single", method="Default", keyword="", name="offer_3_resist")
 
 
 	# Swipe Rule Assets

@@ -158,7 +158,8 @@ class DraftDuelBattleMixin:
                         if not self._field_battle_lineup(names):
                             logger.warning('DraftDuel: fielding failed')
                             return False
-                        self._first_lineup_done = True
+                        if not getattr(self, '_field_interrupted_by_settlement', False):
+                            self._first_lineup_done = True
                 self.device.sleep(1.0)
                 continue
             self._battle_fielded = False

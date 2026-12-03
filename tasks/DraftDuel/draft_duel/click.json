@@ -18,6 +18,24 @@
     "description": "选择3号式神"
   },
   {
+    "itemName": "panel_toggle_1",
+    "roiFront": "360,542,28,28",
+    "roiBack": "360,542,28,28",
+    "description": "选卡页1号卡放大镜（展开三卡面板）"
+  },
+  {
+    "itemName": "panel_toggle_2",
+    "roiFront": "734,542,28,28",
+    "roiBack": "734,542,28,28",
+    "description": "选卡页2号卡放大镜（展开三卡面板）"
+  },
+  {
+    "itemName": "panel_toggle_3",
+    "roiFront": "1107,541,28,28",
+    "roiBack": "1107,541,28,28",
+    "description": "选卡页3号卡放大镜（展开三卡面板）"
+  },
+  {
     "itemName": "field_confirm",
     "roiFront": "1170,635,60,50",
     "roiBack": "1170,635,60,50",

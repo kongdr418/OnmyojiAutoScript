@@ -35,6 +35,9 @@ class DraftDuelDeploymentMixin:
         preview, stable, failures = None, 0, 0
         for _ in range(5):
             self.screenshot()
+            if self._is_settlement_screen():
+                self._field_interrupted_by_settlement = True
+                return None
             self._update_field_clock()
             if self._field_epoch > self._field_round:
                 return None
@@ -60,6 +63,10 @@ class DraftDuelDeploymentMixin:
             self.device.sleep(0.3)
         return None
 
+    def _is_settlement_screen(self) -> bool:
+        """上阵期间对手退场直接跳出胜负结算页。"""
+        return any(self.appear(r) for r in (self.I_WIN_1, self.I_WIN_2, self.I_LOSS_2))
+
     def _prep_button_state(self, full_fallback: bool = True):
         """上阵界面右下角：确定/已锁定 + 自动上阵状态，全部用图片判断。"""
         auto_on = self.appear(self.I_CANCEL_ANTO_1) or self.appear(self.I_CANCEL_AUTO_2)
@@ -79,6 +86,10 @@ class DraftDuelDeploymentMixin:
         timer = Timer(60).start()
         while not timer.reached():
             self.screenshot()
+            if self._is_settlement_screen():
+                logger.info('DraftDuel: settlement appeared before prep (opponent quit), redo manual deploy next game')
+                self._field_interrupted_by_settlement = True
+                return True
             label, _ = self._prep_button_state()
             if label in ('open', 'locked'):
                 logger.info(f'DraftDuel: prep screen reached, state={label}')
@@ -94,7 +105,8 @@ class DraftDuelDeploymentMixin:
                     return self._auto_form_field()
                 if not self._field_battle_lineup(names):
                     return False
-                self._first_lineup_done = True
+                if not getattr(self, '_field_interrupted_by_settlement', False):
+                    self._first_lineup_done = True
                 return True
             self.device.sleep(0.5)
         logger.warning('DraftDuel: prep screen not found')
@@ -113,6 +125,7 @@ class DraftDuelDeploymentMixin:
         self._field_clock_candidate = None
         self._field_clock_timer = Timer(1)
         self._prep_missing_frames = 0
+        self._field_interrupted_by_settlement = False
 
     def _update_field_clock(self):
         """两帧确认倒计时重置；epoch 是实际进入的上阵轮次（从 0 开始）。"""
@@ -130,8 +143,12 @@ class DraftDuelDeploymentMixin:
         now = time.monotonic()
         expected = (max(0, previous - (now - self._field_clock_wall))
                     if previous is not None else None)
+        if previous is not None and (expected - value) > 3.5:
+            # 1秒内倒计时不可能暴跌超过3秒（如 24 漏识别十位变成 4），直接丢弃该帧 OCR 误读
+            self._field_clock_candidate = None
+            return
         if previous is not None and (value > previous or value - expected >= 3):
-            if value - expected < 3:
+            if value - expected < 3 or value < 30:
                 self._field_clock_candidate = None
                 return
             candidate = self._field_clock_candidate
@@ -157,6 +174,8 @@ class DraftDuelDeploymentMixin:
         timer = Timer(timeout).start()
         while not timer.reached():
             self.screenshot()
+            if self._is_settlement_screen():
+                return 'settlement'
             self._update_field_clock()
             if self._field_epoch > self._field_round:
                 return 'reset'
@@ -198,8 +217,10 @@ class DraftDuelDeploymentMixin:
             return False
         self.click(self.C_FIELD_CONFIRM, interval=1)
         outcome = self._wait_field_locked()
-        if outcome in ('locked', 'battle', 'reset'):
+        if outcome in ('locked', 'battle', 'reset', 'settlement'):
             self._note_round_closed(target, why)
+            if outcome == 'settlement' and self._field_round < self.FIELD_ROUNDS:
+                self._field_interrupted_by_settlement = True
             return True
         return False
 
@@ -210,6 +231,9 @@ class DraftDuelDeploymentMixin:
             label = None
             for _ in range(3):
                 self.screenshot()
+                if self._is_settlement_screen():
+                    self._field_interrupted_by_settlement = True
+                    return True
                 self._update_field_clock()
                 if self._field_epoch > self._field_round:
                     return True
@@ -302,7 +326,11 @@ class DraftDuelDeploymentMixin:
             if getattr(self.config.draft_duel.draft_duel_config, 'use_trained_model', False) and mate:
                 role = 'captain' if self.config.draft_duel.draft_duel_config.user_status.value == 'leader' else 'member'
                 own_arg, mate_arg = (names, mate) if role == 'captain' else (mate, names)
-                model_choices = recommend_lineup(own_arg, mate_arg)
+                own_det = getattr(self, '_team_details', None) or self._duel_share_read_details(role)
+                mate_role = 'member' if role == 'captain' else 'captain'
+                mate_det = self._duel_share_read_details(mate_role)
+                cap_det, mem_det = (own_det, mate_det) if role == 'captain' else (mate_det, own_det)
+                model_choices = recommend_lineup(own_arg, mate_arg, own_details=cap_det, mate_details=mem_det)
                 if model_choices:
                     candidate = model_choices.get(role) or []
                     if len(candidate) == 3 and all(name in names for name in candidate):
@@ -348,6 +376,13 @@ class DraftDuelDeploymentMixin:
                 if self._field_round >= len(plan):
                     return True
                 self.screenshot()
+                if self._is_settlement_screen():
+                    logger.info(
+                        f'DraftDuel: settlement appeared during fielding '
+                        f'({self._field_round}/{self.FIELD_ROUNDS}), will redo manual deploy next game'
+                    )
+                    self._field_interrupted_by_settlement = True
+                    return True
                 if self.appear(self.I_BATTLE_PAGE):
                     logger.info('DraftDuel: battle page detected, stop fielding')
                     return True
@@ -379,8 +414,20 @@ class DraftDuelDeploymentMixin:
                 self._field_seen_open = True
                 target = plan[self._field_round]
                 if not self._field_round_once(target, names):
+                    if getattr(self, '_field_interrupted_by_settlement', False):
+                        logger.info(
+                            f'DraftDuel: fielding interrupted by settlement at '
+                            f'{self._field_round}/{self.FIELD_ROUNDS}, will redo manual deploy next game'
+                        )
+                        return True
                     logger.warning(f'DraftDuel: round {self._field_round + 1} failed')
                     return False
+                if getattr(self, '_field_interrupted_by_settlement', False) and self._field_round < self.FIELD_ROUNDS:
+                    logger.info(
+                        f'DraftDuel: fielding interrupted by settlement at '
+                        f'{self._field_round}/{self.FIELD_ROUNDS}, will redo manual deploy next game'
+                    )
+                    return True
                 self.device.sleep(0.3)
             logger.info('DraftDuel: fielding done 3/3')
             return True
@@ -393,6 +440,9 @@ class DraftDuelDeploymentMixin:
         while not timer.reached():
             self.device.stuck_record_clear()
             self.screenshot()
+            if self._is_settlement_screen():
+                logger.info('DraftDuel: settlement appeared during auto deployment')
+                return True
             if self.appear(self.I_BATTLE_PAGE):
                 logger.info('DraftDuel: automatic deployment entered battle')
                 return True
