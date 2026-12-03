@@ -53,9 +53,13 @@ PURE_FIRE_HERO_IDS = frozenset({
     356,  # 千姬
     372,  # 因幡辉夜姬
     395,  # 流光追月神
+    562,  # 鲸汐千姬
+    563,  # 初音未来
     565,  # 福悦座敷童子
+    566,  # 晨晖惠比寿
     586,  # 云间不见岳
     596,  # 神无月
+    601,  # 思金神
 })
 # New 2026-12-02 DPS heroes not yet in strategy.CATALOG
 EXTRA_DAMAGE_HERO_NAMES = frozenset({
@@ -434,8 +438,8 @@ def recommend_pick(
                         hids,
                         ally_pen=0.12,
                         enemy_pen=0.08,
-                        max_pure_fire=3,
-                        extra_fire_pen=0.04,
+                        max_pure_fire=2,
+                        extra_fire_pen=0.05,
                         hero_names=(pair_team_names[i] if late_round else None),
                         no_dps_pen=(0.12 if late_round else 0.0),
                         single_dps_pen=0.0,
@@ -475,8 +479,8 @@ def recommend_pick(
                     hids,
                     ally_pen=0.12,
                     enemy_pen=0.08,
-                    max_pure_fire=3,
-                    extra_fire_pen=0.04,
+                    max_pure_fire=2,
+                    extra_fire_pen=0.05,
                     hero_names=(cand_team_names[i] if late_round else None),
                     no_dps_pen=(0.12 if late_round else 0.0),
                     single_dps_pen=0.0,
