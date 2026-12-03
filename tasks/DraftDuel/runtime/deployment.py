@@ -185,7 +185,7 @@ class DraftDuelDeploymentMixin:
             if label is None:
                 missing = getattr(self, '_lock_missing_frames', 0) + 1
                 self._lock_missing_frames = missing
-                if self.appear(self.I_BATTLE_PAGE):
+                if self.appear(self._battle_info_rule()):
                     return 'battle'
             else:
                 self._lock_missing_frames = 0
@@ -383,7 +383,7 @@ class DraftDuelDeploymentMixin:
                     )
                     self._field_interrupted_by_settlement = True
                     return True
-                if self.appear(self.I_BATTLE_PAGE):
+                if self.appear(self._battle_info_rule()):
                     logger.info('DraftDuel: battle page detected, stop fielding')
                     return True
                 self._update_field_clock()
@@ -443,7 +443,7 @@ class DraftDuelDeploymentMixin:
             if self._is_settlement_screen():
                 logger.info('DraftDuel: settlement appeared during auto deployment')
                 return True
-            if self.appear(self.I_BATTLE_PAGE):
+            if self.appear(self._battle_info_rule()):
                 logger.info('DraftDuel: automatic deployment entered battle')
                 return True
             if not self.appear(self.I_CANCEL_ANTO_1):

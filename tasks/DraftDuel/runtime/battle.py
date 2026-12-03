@@ -7,6 +7,8 @@ from module.logger import logger
 
 
 class DraftDuelBattleMixin:
+    BATTLE_END_ABSENCE = 2.0
+
     def _run_finished(self) -> bool:
         return getattr(self, '_run_wins', 0) >= 6 or getattr(self, '_run_losses', 0) >= 2
 
@@ -108,19 +110,39 @@ class DraftDuelBattleMixin:
         timer = Timer(timeout).start()
         final_lobby_frames = 0
         final_settlement_timer = None
+        battle_seen = False
+        battle_absent_since = None
+        battle_absent_frames = 0
         while not timer.reached():
             self.device.stuck_record_clear()
             self.screenshot()
+            now = time.monotonic()
             if self._run_finished():
                 if final_settlement_timer is None:
                     final_settlement_timer = Timer(120).start()
                 elif final_settlement_timer.reached():
                     logger.warning('DraftDuel: 最终结算120秒内未返回大厅')
                     return False
-            if self.appear(self.I_BATTLE_PAGE):
+            if self.appear(self._battle_info_rule()):
                 self._battle_fielded = False
+                if not battle_seen:
+                    logger.info('DraftDuel: battle page detected, waiting for battle to finish')
+                battle_seen = True
+                battle_absent_since = None
+                battle_absent_frames = 0
                 self.device.sleep(0.5)
                 continue
+            if battle_seen:
+                if battle_absent_since is None:
+                    battle_absent_since = now
+                battle_absent_frames += 1
+                if battle_absent_frames < 2 or now - battle_absent_since < self.BATTLE_END_ABSENCE:
+                    self.device.sleep(0.5)
+                    continue
+                logger.info('DraftDuel: battle page absent, checking settlement')
+                battle_seen = False
+                battle_absent_since = None
+                battle_absent_frames = 0
 
             if self._handle_settlement_pages():
                 final_lobby_frames = 0
