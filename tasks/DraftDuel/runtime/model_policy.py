@@ -86,6 +86,8 @@ def _summon_conflict_penalty(
     enemy_pen: float = 0.18,
     max_pure_fire: int = 2,
     extra_fire_pen: float = 0.08,
+    zero_fire_pen: float = 0.0,
+    one_fire_pen: float = 0.0,
     hero_names: list[str] | None = None,
     no_dps_pen: float = 0.25,
     single_dps_pen: float = 0.06,
@@ -101,6 +103,10 @@ def _summon_conflict_penalty(
         pen += enemy_pen * (n_enemy - 1)
     if extra_fire_pen > 0.0 and n_fire > max_pure_fire:
         pen += extra_fire_pen * (n_fire - max_pure_fire)
+    if zero_fire_pen > 0.0 and n_fire == 0:
+        pen += zero_fire_pen
+    elif one_fire_pen > 0.0 and n_fire == 1:
+        pen += one_fire_pen
     if hero_names is not None and (no_dps_pen > 0.0 or single_dps_pen > 0.0):
         n_dps = sum(1 for n in set(hero_names) if _is_damage_hero(n))
         if n_dps == 0:
@@ -357,6 +363,8 @@ def _score_lineups_floor(
                     hids,
                     ally_pen=0.25,
                     enemy_pen=0.18,
+                    zero_fire_pen=0.15,
+                    one_fire_pen=0.04,
                     hero_names=(teams_names[i] if teams_names is not None else None),
                     no_dps_pen=0.25,
                     single_dps_pen=0.06,
@@ -440,6 +448,8 @@ def recommend_pick(
                         enemy_pen=0.08,
                         max_pure_fire=2,
                         extra_fire_pen=0.05,
+                        zero_fire_pen=(0.10 if late_round else 0.0),
+                        one_fire_pen=(0.03 if late_round else 0.0),
                         hero_names=(pair_team_names[i] if late_round else None),
                         no_dps_pen=(0.12 if late_round else 0.0),
                         single_dps_pen=0.0,
@@ -481,6 +491,8 @@ def recommend_pick(
                     enemy_pen=0.08,
                     max_pure_fire=2,
                     extra_fire_pen=0.05,
+                    zero_fire_pen=(0.10 if late_round else 0.0),
+                    one_fire_pen=(0.03 if late_round else 0.0),
                     hero_names=(cand_team_names[i] if late_round else None),
                     no_dps_pen=(0.12 if late_round else 0.0),
                     single_dps_pen=0.0,
