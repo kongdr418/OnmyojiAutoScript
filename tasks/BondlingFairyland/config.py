@@ -52,7 +52,10 @@ class UserStatus(str, Enum):
 
 class BondlingConfig(ConfigBase):
     # 身份
-    user_status: UserStatus = Field(default=UserStatus.ALONE, description='user_status_help')
+    user_status: UserStatus = Field(default=UserStatus.ALONE, description=(
+        '选择本次任务的身份。交换身份-队长：本次任务先当队长跑一半次数，再当队员跑另一半；'
+        '交换身份-队员：先当队员跑一半，再当队长跑另一半。上限次数为两种身份合计。'
+        '普通队长、队员不切换身份。'))
     bondling_mode: BondlingMode = Field(default=BondlingMode.MODE1,
                                         description='只刷探查:自动切换契灵对应地域\n低级式盘:自动切换非连续,非羁绊\n中级式盘:自动切换连续,羁绊')
     limit_time: Time = Field(default=Time(minute=30), description='limit_time_help')
@@ -65,6 +68,10 @@ class BondlingConfig(ConfigBase):
                                                                     '注:探查耗费的时间与次数也计入总时间和次数中')
     check_enable: bool = Field(default=True, description='是否检查契忆数量')
     limit_num: int = Field(default=2000, description='契忆数量限制,到达此限制将自动结束任务(仅在任务开始时判断)')
+    random_sleep: bool = Field(
+        default=False,
+        description='bondling_random_sleep_help',
+    )
 
     @field_validator("bondling_mode", mode="before")
     def convert_old_value(cls, v):

@@ -9,6 +9,7 @@ from cached_property import cached_property
 from datetime import datetime
 from datetime import timedelta, time
 from module.base.timer import Timer
+from module.base.protect import random_sleep
 from module.exception import TaskEnd
 from module.logger import logger
 from tasks.BondlingFairyland.assets import BondlingFairylandAssets
@@ -21,7 +22,7 @@ from tasks.Component.SwitchSoul.switch_soul import SwitchSoul, switch_parser
 from tasks.GameUi.default_pages import page_battle_result, random_click
 from tasks.GameUi.game_ui import GameUi
 from tasks.GameUi.matcher import any_of
-from tasks.GameUi.page import page_main, page_bondling_fairyland, page_shikigami_records, page_mall
+from tasks.GameUi.page import page_main, page_bondling_fairyland, page_shikigami_records, page_mall, page_mall_recommend
 from tasks.RichMan.assets import RichManAssets
 
 
@@ -34,6 +35,15 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
 
     last_plate_count: int = None  # 上一次识别到的契灵盘子数量
     plate_interval: int = None  # 契灵盘子数量间隔(一般为1)
+
+    def random_sleep_before_action(self) -> bool:
+        """沿用式神活动的行动前随机休息，并在休息后重新检查时间限制。"""
+        if self.config.bondling_fairyland.bondling_config.random_sleep:
+            random_sleep(probability=0.2)
+        if datetime.now() - self.start_time >= self.limit_time:
+            logger.info('BondlingFairyland time limit reached after random sleep')
+            return False
+        return True
 
     def _exit_matcher(self) -> ExitMatcher | None:
         return any_of(self.I_BALL_FIRE, self.I_CHECK_BONDLING_FAIRYLAND, self.I_GI_EMOJI_1, self.I_GI_EMOJI_2)
@@ -60,12 +70,55 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 clicked = True
             self.device.click_record_clear()
         else:
-            if self.appear_then_click(self.I_BATTLE_FAIL_ABANDON, interval=1):
-                clicked = True
+            clicked = self._handle_battle_fail_abandon()
         context.is_win = self.appear(self.I_CAP_SUCCESS) or self.appear(self.I_BATTLE_SUCCESS)
         if not clicked:
             self.click(random_click(), interval=1.2)
         return BattleAction.CONTINUE
+
+    def _handle_battle_fail_abandon(self, timeout: float = 3.0, max_attempts: int = 3) -> bool:
+        """等待并点击“放弃结契”，确认按钮消失后再继续处理结算页。"""
+        # 成功结算没有“放弃结契”，不要为正常成功页面增加等待。
+        if self.appear(self.I_CAP_SUCCESS) or self.appear(self.I_BATTLE_SUCCESS):
+            return False
+
+        logger.info('Wait for battle fail abandon')
+        timeout_timer = Timer(timeout).start()
+        attempts = 0
+        while not timeout_timer.reached():
+            if attempts == 0 and (
+                self.appear(self.I_CAP_SUCCESS)
+                or self.appear(self.I_BATTLE_SUCCESS)
+            ):
+                logger.info('Bondling result confirmed successful, skip abandon')
+                return False
+            if not self.appear(self.I_BATTLE_FAIL_ABANDON):
+                if attempts > 0:
+                    logger.info('Battle fail abandon disappeared')
+                    return True
+            elif attempts < max_attempts and self.appear_then_click(
+                self.I_BATTLE_FAIL_ABANDON,
+                interval=0.5,
+            ):
+                attempts += 1
+                logger.info(f'Click battle fail abandon: {attempts}/{max_attempts}')
+            self.screenshot()
+
+        if attempts > 0:
+            if self.appear(self.I_BATTLE_FAIL_ABANDON):
+                logger.warning(
+                    'Battle fail abandon did not disappear after '
+                    f'{attempts} click(s)'
+                )
+            else:
+                logger.info('Battle fail abandon disappeared')
+            # 已点击过时禁止同一轮再执行安全区随机点击，避免误触其他结算操作。
+            return True
+
+        logger.warning(
+            f'Battle fail abandon did not appear within {timeout:g} seconds'
+        )
+        return False
 
     def _handle_reward(self, context: BattleContext, config: GeneralBattleConfig) -> BattleAction:
         is_win = context.is_win
@@ -77,8 +130,7 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
     def click_fire(self):
         # 队友进房后、点开始挑战前, 采样房间锁定状态(契灵锁定后系统会自动开战)
         self.screenshot()
-        self._room_locked = self.is_in_room(False) and \
-            bool(self.appear(self.I_LOCK)) and not bool(self.appear(self.I_UNLOCK))
+        self._room_locked = self.is_in_room(False) and bool(self.appear(self.I_LOCK))
         logger.info(f'Bondling room locked: {self._room_locked}')
         return super().click_fire()
 
@@ -93,7 +145,7 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
 
         if cong.bondling_config.check_enable:
             logger.hr('第一步, 检查契忆数量', 2)
-            self.goto_page(page_mall, confirm_wait=2.5)
+            self.goto_page(page_mall_recommend, confirm_wait=2.5, accepted_pages=(page_mall,))
             self.ui_click(self.I_MALL_SCCALES, self.I_MALL_SCCALES_CHECK)
             self.ui_click(self.I_MALL_BONDLINGS_SURE, self.I_MALL_BONDLINGS_ON)
             MAX_COUNT = cong.bondling_config.limit_num
@@ -102,9 +154,7 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 cu = int(str(cu)[1:])
             if cu >= MAX_COUNT:
                 logger.info(f'契忆数量: {cu} 大于 {MAX_COUNT}')
-                self.goto_page(page_main)
-                self.set_next_run(task='BondlingFairyland', finish=True, success=True)
-                raise TaskEnd
+                self._finish_bondling_task()
             logger.info(f'契忆数量: {cu} 小于 {MAX_COUNT}, 继续任务')
         logger.hr('第二步, 切换御魂', 2)
         self.switch_soul()
@@ -121,17 +171,20 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 raise ValueError(
                     f'Now is model1, but user status is not alone, current: {cong.bondling_config.user_status.value}')
             self.run_search(cong.bondling_config)
-            self.goto_page(page_main)
-            self.set_next_run(task='BondlingFairyland', finish=True, success=True)
-            raise TaskEnd
+            self._finish_bondling_task()
         match cong.bondling_config.user_status:
             case UserStatus.handoff1:
+                # 交换身份: 本次任务先以队长跑一半次数, 再以队员跑另一半, 合计 limit_count 次
                 self.limit_count //= 2
                 self.switch_ball()
+                self.current_count = 0
+                logger.hr('Switch identity: leader -> member', 2)
+                self.run_member()
             case UserStatus.handoff2:
                 self.limit_count //= 2
                 self.run_member()
                 self.current_count = 0
+                logger.hr('Switch identity: member -> leader', 2)
                 self.goto_page(page_bondling_fairyland)
                 self.switch_ball()
             case UserStatus.LEADER | UserStatus.ALONE:
@@ -140,6 +193,13 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 self.run_member()
             case _:
                 logger.error(f'Unknown user status: {cong.bondling_config.user_status}')
+        self._finish_bondling_task()
+
+    def _finish_bondling_task(self):
+        """结束本次任务: 回主界面并设置下次运行时间。"""
+        self.goto_page(page_main)
+        self.set_next_run(task='BondlingFairyland', finish=True, success=True)
+        raise TaskEnd
 
     def run_leader(self):
         """  点击 求援， 组队模式  """
@@ -182,6 +242,9 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                         if cu <= 0 and total == 99:
                             logger.info('ball is not enough')
                             return False
+                        # 结算随机点击可能误开结契设置弹窗，模态会吞掉求援点击，先关掉再重试
+                        if self.appear_then_click(self.I_CAPTION_ENSURE, interval=1):
+                            continue
                         if self.appear_then_click(self.I_BALL_HELP, interval=2):
                             sleep(1)
                             click_count += 1
@@ -219,9 +282,12 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                     break
 
             if self.appear(self.I_GI_IN_ROOM):
+                if not self.random_sleep_before_action():
+                    break
                 # 点击挑战
                 if not is_first:
-                    if self.run_invite(config=self.config.bondling_fairyland.invite_config):
+                    if self.run_invite(config=self.config.bondling_fairyland.invite_config,
+                                       invite_delay=8):
                         success = self.run_general_battle(self.config.bondling_fairyland.battle_config)
                         is_first = False
                     else:
@@ -249,13 +315,7 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
             pass
 
         self.goto_page(page_bondling_fairyland)
-        # 引用配置
-        if UserStatus.handoff1 == self.config.bondling_fairyland.bondling_config.user_status:
-            self.current_count = 0
-            self.run_member()
-        self.goto_page(page_main)
-        self.set_next_run(task='BondlingFairyland', finish=True, success=True)
-        raise TaskEnd
+        return True
 
     def run_member(self):
         logger.hr('Start run member', 2)
@@ -276,9 +336,9 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 logger.info(f"队员等待超时:{wait_timer.current()}, 退出")
                 break
 
-            # if self.current_count >= self.limit_count:
-            #     logger.info('Orochi count limit out')
-            #     breakpush_n
+            if self.current_count >= self.limit_count:
+                logger.info(f'Bondling count limit out: {self.current_count}/{self.limit_count}')
+                break
             if datetime.now() - self.start_time >= self.limit_time:
                 logger.info('BondlingFairyland time limit out')
                 break
@@ -288,8 +348,9 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
 
             if self.is_in_room(False):
                 logger.info("契灵：已经在组队房间中")
-                # 开战前采样锁定状态(锁定后全员自动准备, 准备页可跳过点击)
-                self._room_locked = bool(self.appear(self.I_LOCK)) and not bool(self.appear(self.I_UNLOCK))
+                # 开战前采样锁定状态。锁定房间会自动准备，进入准备页后不应再点击。
+                self.screenshot()
+                self._room_locked = bool(self.appear(self.I_LOCK))
                 logger.info(f'Bondling room locked: {self._room_locked}')
                 if self.wait_battle(wait_time=self.config.bondling_fairyland.invite_config.wait_time):
                     self.run_general_battle(self.config.bondling_fairyland.battle_config)
@@ -317,11 +378,6 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
             # 如果还在战斗中，就退出战斗
             if self.exit_battle():
                 pass
-                # 引用配置
-        if UserStatus.MEMBER == self.config.bondling_fairyland.bondling_config.user_status:
-            self.goto_page(page_main)
-            self.set_next_run(task='BondlingFairyland', finish=True, success=True)
-            raise TaskEnd
 
     def switch_ball(self):
         logger.hr('Start switch ball', 2)
@@ -335,6 +391,9 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
         current_ball_index = idx if idx is not None else 1
         capture_setting_checked = False
         while 1:
+            if self.current_count >= self.limit_count:
+                logger.info(f'Bondling count limit reached: {self.current_count}/{self.limit_count}')
+                break
             if not self.in_search_ui(screenshot=True):
                 self.goto_page(page_bondling_fairyland)
                 continue
@@ -370,10 +429,7 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 # 否则就是模式1
                 break
 
-        logger.info('BondlingFairyland task finished')
-        self.goto_page(page_main)
-        self.set_next_run(task='BondlingFairyland', finish=True, success=True)
-        raise TaskEnd
+        logger.info('BondlingFairyland catch finished')
 
     def run_stone(self, bondling_stone_enable: bool):
         """
@@ -424,12 +480,14 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
             if limit_cnt is not None and limit_cnt <= 0:
                 return True
             # 检查是否有挑战次数
-            if self.current_count >= bondling_config.limit_count:
+            if self.current_count >= self.limit_count:
                 logger.warning(f'No challenge count, exit')
                 return False
             # 检查是否到了限制时间
             if datetime.now() - self.start_time >= self.limit_time:
                 logger.warning(f'No time, exit')
+                return False
+            if not self.random_sleep_before_action():
                 return False
             if self.click_search():
                 self.run_general_battle(self.general_battle_config, exit_matcher=self.I_BF_STORE)
@@ -478,7 +536,7 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
                 continue
 
             # 检查是否有挑战次数
-            if self.current_count >= bondling_config.limit_count:
+            if self.current_count >= self.limit_count:
                 logger.warning(f'No challenge count, exit')
                 return False
             # 检查是否到了限制时间
@@ -490,6 +548,8 @@ class ScriptTask(GameUi, GeneralInvite, GeneralRoom, GeneralBattle, SwitchSoul, 
             cong = self.config.bondling_fairyland
             match cong.bondling_config.user_status:
                 case UserStatus.ALONE:
+                    if not self.random_sleep_before_action():
+                        return False
                     if not self.run_alone():
                         # TODO 不知为何无法识别，但会自动切换页面，不用也行
                         # if self.appear(self.I_C_PLATE_BUY):
