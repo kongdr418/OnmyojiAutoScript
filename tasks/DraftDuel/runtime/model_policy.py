@@ -43,13 +43,11 @@ ENEMY_SUMMON_HERO_IDS = frozenset({
 })
 PURE_FIRE_HERO_IDS = frozenset({
     205,  # 座敷童子
-    266,  # 青行灯
     268,  # 惠比寿
     280,  # 辉夜姬
     295,  # 追月神
     298,  # 薰
     323,  # 天井下
-    348,  # 浮世青行灯
     356,  # 千姬
     372,  # 因幡辉夜姬
     395,  # 流光追月神
@@ -64,6 +62,22 @@ PURE_FIRE_HERO_IDS = frozenset({
 # New 2026-12-02 DPS heroes not yet in strategy.CATALOG
 EXTRA_DAMAGE_HERO_NAMES = frozenset({
     '百羽凤凰火', '大天狗·高天铁羽', '大天狗高天铁羽', '石长姬', '咲耶', '笼梦祸津神',
+})
+SHIRANUI_HERO_ID = 330  # 不知火
+# Normal-attack / co-op partners that actually benefit from 不知火's double normal attack
+SHIRANUI_NA_PARTNER_IDS = frozenset({
+    218,  # 鸦天狗
+    219,  # 酒吞童子
+    253,  # 吸血姬
+    262,  # 姑获鸟
+    312,  # 鬼切
+    324,  # 化鲸
+    332,  # 久次良
+    345,  # 鬼童丸
+    354,  # 待宵姑获鸟
+    369,  # 食灵
+    388,  # 心狩鬼女红叶
+    569,  # 猫川
 })
 
 _BUNDLE = None
@@ -88,6 +102,7 @@ def _summon_conflict_penalty(
     extra_fire_pen: float = 0.08,
     zero_fire_pen: float = 0.0,
     one_fire_pen: float = 0.0,
+    shiranui_no_na_pen: float = 0.0,
     hero_names: list[str] | None = None,
     no_dps_pen: float = 0.25,
     single_dps_pen: float = 0.06,
@@ -107,6 +122,8 @@ def _summon_conflict_penalty(
         pen += zero_fire_pen
     elif one_fire_pen > 0.0 and n_fire == 1:
         pen += one_fire_pen
+    if shiranui_no_na_pen > 0.0 and SHIRANUI_HERO_ID in uniq and not (uniq & SHIRANUI_NA_PARTNER_IDS):
+        pen += shiranui_no_na_pen
     if hero_names is not None and (no_dps_pen > 0.0 or single_dps_pen > 0.0):
         n_dps = sum(1 for n in set(hero_names) if _is_damage_hero(n))
         if n_dps == 0:
@@ -365,6 +382,7 @@ def _score_lineups_floor(
                     enemy_pen=0.18,
                     zero_fire_pen=0.15,
                     one_fire_pen=0.04,
+                    shiranui_no_na_pen=0.08,
                     hero_names=(teams_names[i] if teams_names is not None else None),
                     no_dps_pen=0.25,
                     single_dps_pen=0.06,
@@ -450,6 +468,7 @@ def recommend_pick(
                         extra_fire_pen=0.05,
                         zero_fire_pen=(0.10 if late_round else 0.0),
                         one_fire_pen=(0.03 if late_round else 0.0),
+                        shiranui_no_na_pen=(0.05 if late_round else 0.0),
                         hero_names=(pair_team_names[i] if late_round else None),
                         no_dps_pen=(0.12 if late_round else 0.0),
                         single_dps_pen=0.0,
@@ -493,6 +512,7 @@ def recommend_pick(
                     extra_fire_pen=0.05,
                     zero_fire_pen=(0.10 if late_round else 0.0),
                     one_fire_pen=(0.03 if late_round else 0.0),
+                    shiranui_no_na_pen=(0.05 if late_round else 0.0),
                     hero_names=(cand_team_names[i] if late_round else None),
                     no_dps_pen=(0.12 if late_round else 0.0),
                     single_dps_pen=0.0,
