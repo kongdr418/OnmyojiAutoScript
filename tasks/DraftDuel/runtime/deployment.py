@@ -170,7 +170,7 @@ class DraftDuelDeploymentMixin:
                 or self.appear(self.I_ENABEL_AUTO_1)
                 or self.appear(self.I_CANCEL_ANTO_1))
 
-    def _wait_field_locked(self, timeout: float = 2.5) -> str:
+    def _wait_field_locked(self, timeout: float = 4.0) -> str:
         timer = Timer(timeout).start()
         while not timer.reached():
             self.screenshot()
@@ -189,7 +189,7 @@ class DraftDuelDeploymentMixin:
                     return 'battle'
             else:
                 self._lock_missing_frames = 0
-            self.device.sleep(1.0)
+            self.device.sleep(0.5)
         return 'open'
 
     def _note_round_closed(self, target, why):
@@ -308,8 +308,15 @@ class DraftDuelDeploymentMixin:
             logger.warning(
                 f'DraftDuel: {target} unmarked after 3 tries, confirm anyway'
             )
-            if self._confirm_field(actual, 'confirm-anyway'):
-                return True
+            for _ in range(2):
+                if self._confirm_field(actual, 'confirm-anyway'):
+                    return True
+                self.device.sleep(0.5)
+            # 点确定仍未立刻锁上时交回外层循环等待倒计时/进战斗，不直接中断整个任务
+            logger.warning(
+                f'DraftDuel: round {self._field_round + 1} confirm-anyway still open, defer to outer loop'
+            )
+            return True
         return False
 
     def _field_battle_lineup(self, names) -> bool:
@@ -412,7 +419,9 @@ class DraftDuelDeploymentMixin:
                     self.device.sleep(1.0)
                     continue
                 self._field_seen_open = True
-                target = plan[self._field_round]
+                locked_set = set(getattr(self, '_battle_locked', None) or [])
+                remaining = [name for name in plan if name not in locked_set]
+                target = remaining[0] if remaining else plan[self._field_round]
                 if not self._field_round_once(target, names):
                     if getattr(self, '_field_interrupted_by_settlement', False):
                         logger.info(

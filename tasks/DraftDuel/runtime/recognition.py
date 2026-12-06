@@ -61,8 +61,9 @@ class DraftDuelRecognitionMixin:
         if not ranked:
             return None, 0.0
         best_score, best_name = ranked[0]
-        # 与 self 项目一致：最低分 0.8，且领先第二名至少 0.05。
-        if best_score < 0.8 or (len(ranked) > 1 and best_score - ranked[1][0] < 0.05):
+        # 主阈值 0.75 且领先第二名 >=0.05；若模板略偏暗/偏位但领先第二名 >=0.10，允许放宽到 0.68。
+        margin = (best_score - ranked[1][0]) if len(ranked) > 1 else 1.0
+        if best_score < 0.68 or margin < 0.05 or (best_score < 0.75 and margin < 0.10):
             return None, best_score
         return best_name, best_score
 
