@@ -2651,6 +2651,83 @@
       "souls": "魍魉等",
       "tier": "上等",
       "source_row": 40
+    },
+    {
+      "name": "洛天依",
+      "rarity": "联动",
+      "role": "辅助治疗",
+      "strength": "新版本强力辅助",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "",
+      "tier": "强力",
+      "source_row": 901
+    },
+    {
+      "name": "言和",
+      "rarity": "联动",
+      "role": "群体输出",
+      "strength": "新版本联动输出",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "",
+      "tier": "上等",
+      "source_row": 902
+    },
+    {
+      "name": "百羽凤凰火",
+      "rarity": "SP",
+      "role": "群体输出",
+      "strength": "新版本顶级输出",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "轮入道/三味",
+      "tier": "强力",
+      "source_row": 903
+    },
+    {
+      "name": "石长姬",
+      "rarity": "SSR",
+      "role": "群体输出",
+      "strength": "新版本强力输出",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "",
+      "tier": "强力",
+      "source_row": 904
+    },
+    {
+      "name": "咲耶",
+      "rarity": "SSR",
+      "role": "单体输出",
+      "strength": "新版本输出",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "",
+      "tier": "上等",
+      "source_row": 905
+    },
+    {
+      "name": "大天狗高天铁羽",
+      "rarity": "SP",
+      "role": "群体输出",
+      "strength": "新版本顶级输出",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "",
+      "tier": "强力",
+      "source_row": 906
+    },
+    {
+      "name": "笼梦祸津神",
+      "rarity": "SP",
+      "role": "群体输出",
+      "strength": "新版本强力输出",
+      "weakness": "",
+      "notes": "2026-12-02新卡",
+      "souls": "",
+      "tier": "强力",
+      "source_row": 907
     }
   ]
 }
