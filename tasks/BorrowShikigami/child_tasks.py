@@ -14,10 +14,20 @@ class LevelingBattleFailed(Exception):
     pass
 
 
+def is_beginner_battle_page(task) -> bool:
+    """无 I_BATTLE_INFO 的新手战斗页：先用退出/准备图标快速过滤，再单次 OCR 判“自动/手动”。"""
+    if (not task.appear(task.I_EXIT)
+            or task.appear(task.I_PREPARE_HIGHLIGHT)
+            or task.appear(task.I_PREPARE_DARK)):
+        return False
+    text = task.O_BATTLE_AUTO.ocr(task.device.image).strip()
+    return text in (task.O_BATTLE_AUTO.keyword, task.O_BATTLE_HAND.keyword)
+
+
 def register_beginner_battle(task):
     """为起号任务的页面副本补充左下角“自动/手动”识别。"""
     page = task.navigator.resolve_page(page_battle)
-    page.recognizer = any_of(page.recognizer, task.O_BATTLE_AUTO, task.O_BATTLE_HAND)
+    page.recognizer = any_of(page.recognizer, is_beginner_battle_page)
 
 
 def is_beginner_courtyard_main(task) -> bool:
@@ -35,13 +45,23 @@ def register_beginner_main(task):
 
 
 def handle_beginner_battle_controls(task) -> bool:
-    """新手战斗中检测到手动或一倍速时，切为自动与二倍速。"""
-    if task.ocr_appear_click(task.O_BATTLE_HAND, interval=0.8):
-        logger.info('15级起号：战斗中检测到手动模式，切换为自动')
-        return True
-    if task.ocr_appear_click(BorrowShikigamiAssets.O_BATTLE_SPEED_1, interval=1):
-        logger.info('15级起号：战斗中检测到一倍速，切换为二倍速')
-        return True
+    """新手战斗中检测到手动或一倍速时切为自动与二倍速；确认后不再重复 OCR。"""
+    if not getattr(task, '_beginner_auto_confirmed', False):
+        text = task.O_BATTLE_HAND.ocr(task.device.image).strip()
+        if text == task.O_BATTLE_HAND.keyword:
+            if task.click(task.O_BATTLE_HAND, interval=0.8):
+                logger.info('15级起号：战斗中检测到手动模式，切换为自动')
+            return True
+        if text == task.O_BATTLE_AUTO.keyword:
+            task._beginner_auto_confirmed = True
+    if not getattr(task, '_beginner_speed_confirmed', False):
+        speed = BorrowShikigamiAssets.O_BATTLE_SPEED_1.ocr(task.device.image)
+        if speed == 1:
+            if task.click(BorrowShikigamiAssets.O_BATTLE_SPEED_1, interval=1):
+                logger.info('15级起号：战斗中检测到一倍速，切换为二倍速')
+            return True
+        if speed == 2:
+            task._beginner_speed_confirmed = True
     return False
 
 

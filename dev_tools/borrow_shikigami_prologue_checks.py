@@ -165,35 +165,74 @@ class BorrowShikigamiPrologueChecks(unittest.TestCase):
         self.assertFalse(task_done.is_in_prologue())
 
     def test_beginner_battle_recognizes_manual_marker_and_switches_to_auto(self):
-        # page_battle 识别器需同时兼容“自动”与“手动”标识，避免无 I_BATTLE_INFO 时漏识战斗页
+        # page_battle 识别器需先用 I_EXIT 快速过滤非战斗页（不触发 OCR），战斗页内单次 OCR 兼容“自动/手动”
         page_copy = Page(ScriptTask.I_BATTLE_INFO)
-        task = _make_task(appear_rules=(ScriptTask.O_BATTLE_HAND,))
-        task.ocr_appear = Mock(side_effect=lambda rule: rule is ScriptTask.O_BATTLE_HAND)
-        task.navigator = SimpleNamespace(resolve_page=Mock(return_value=page_copy))
-        register_beginner_battle(task)
-        task.navigator.resolve_page.assert_called_once_with(page_battle)
-        self.assertTrue(page_copy.recognizer.evaluate(task))
+        non_battle_task = _make_task(appear_rules=())
+        non_battle_task.navigator = SimpleNamespace(resolve_page=Mock(return_value=page_copy))
+        register_beginner_battle(non_battle_task)
+        non_battle_task.navigator.resolve_page.assert_called_once_with(page_battle)
 
-        # 剧情战斗进入 page_battle 后检测到“手动”应立即点击切换为自动
-        task.ocr_appear_click = Mock(side_effect=lambda rule, interval=None: rule is ScriptTask.O_BATTLE_HAND)
-        self.assertEqual(task._handle_in_battle(None, None), BattleAction.CONTINUE)
-        task.ocr_appear_click.assert_called_once_with(ScriptTask.O_BATTLE_HAND, interval=0.8)
+        original_auto_ocr = ScriptTask.O_BATTLE_AUTO.ocr
+        auto_ocr_mock = Mock(return_value='手动')
+        ScriptTask.O_BATTLE_AUTO.ocr = auto_ocr_mock
+        try:
+            self.assertFalse(page_copy.recognizer.evaluate(non_battle_task))
+            auto_ocr_mock.assert_not_called()
 
-        # 自动模式下检测到“x1”一倍速应点击切换为二倍速
-        task.ocr_appear_click = Mock(
-            side_effect=lambda rule, interval=None: rule is BorrowShikigamiAssets.O_BATTLE_SPEED_1
-        )
-        self.assertEqual(task._handle_in_battle(None, None), BattleAction.CONTINUE)
-        self.assertEqual(task.ocr_appear_click.call_args.args[0], BorrowShikigamiAssets.O_BATTLE_SPEED_1)
+            task = _make_task(appear_rules=(ScriptTask.I_EXIT,))
+            self.assertTrue(page_copy.recognizer.evaluate(task))
+            auto_ocr_mock.assert_called_once()
+        finally:
+            ScriptTask.O_BATTLE_AUTO.ocr = original_auto_ocr
 
-        # LevelingBattleMixin 战斗中检测到“手动”同样立即点击切换为自动
-        class _DummyBattle(LevelingBattleMixin, GeneralBattle):
-            pass
+        # 剧情战斗进入 page_battle 后检测到“手动”应立即点击切换为自动，确认“自动”和“2倍速”后不再重复 OCR
+        original_hand_ocr = ScriptTask.O_BATTLE_HAND.ocr
+        original_speed_ocr = BorrowShikigamiAssets.O_BATTLE_SPEED_1.ocr
+        hand_mock = Mock(side_effect=['手动', '自动'])
+        speed_mock = Mock(side_effect=[1, 2])
+        ScriptTask.O_BATTLE_HAND.ocr = hand_mock
+        BorrowShikigamiAssets.O_BATTLE_SPEED_1.ocr = speed_mock
+        try:
+            task.click = Mock(return_value=True)
+            self.assertEqual(task._handle_in_battle(None, None), BattleAction.CONTINUE)
+            task.click.assert_called_once_with(ScriptTask.O_BATTLE_HAND, interval=0.8)
 
-        mixin_task = object.__new__(_DummyBattle)
-        mixin_task.ocr_appear_click = Mock(side_effect=lambda rule, interval=None: rule is _DummyBattle.O_BATTLE_HAND)
-        self.assertEqual(mixin_task._handle_in_battle(None, None), BattleAction.CONTINUE)
-        mixin_task.ocr_appear_click.assert_called_once_with(_DummyBattle.O_BATTLE_HAND, interval=0.8)
+            # 第二帧：确认“自动”并检测到“1倍速”-> 点击切 2 倍速
+            task.click.reset_mock()
+            self.assertEqual(task._handle_in_battle(None, None), BattleAction.CONTINUE)
+            self.assertTrue(task._beginner_auto_confirmed)
+            task.click.assert_called_once_with(BorrowShikigamiAssets.O_BATTLE_SPEED_1, interval=1)
+
+            # 第三帧：不再 OCR 手动/自动，确认“2倍速”后置位
+            task.click.reset_mock()
+            original_super = GeneralBattle._handle_in_battle
+            GeneralBattle._handle_in_battle = Mock(return_value=BattleAction.CONTINUE)
+            try:
+                self.assertEqual(task._handle_in_battle(None, None), BattleAction.CONTINUE)
+                self.assertTrue(task._beginner_speed_confirmed)
+                self.assertEqual(hand_mock.call_count, 2)
+                self.assertEqual(speed_mock.call_count, 2)
+
+                # 第四帧：两者均已确认，完全不再触发 OCR
+                self.assertEqual(task._handle_in_battle(None, None), BattleAction.CONTINUE)
+                self.assertEqual(hand_mock.call_count, 2)
+                self.assertEqual(speed_mock.call_count, 2)
+            finally:
+                GeneralBattle._handle_in_battle = original_super
+
+            # LevelingBattleMixin 同样支持手动切自动
+            class _DummyBattle(LevelingBattleMixin, GeneralBattle):
+                pass
+
+            mixin_task = object.__new__(_DummyBattle)
+            mixin_task.device = SimpleNamespace(image=None)
+            mixin_task.click = Mock(return_value=True)
+            ScriptTask.O_BATTLE_HAND.ocr = Mock(return_value='手动')
+            self.assertEqual(mixin_task._handle_in_battle(None, None), BattleAction.CONTINUE)
+            mixin_task.click.assert_called_once_with(_DummyBattle.O_BATTLE_HAND, interval=0.8)
+        finally:
+            ScriptTask.O_BATTLE_HAND.ocr = original_hand_ocr
+            BorrowShikigamiAssets.O_BATTLE_SPEED_1.ocr = original_speed_ocr
 
     def test_beginner_main_fallback_recognizes_occluded_courtyard_at_level_15_plus(self):
         # 15级后庭院灯笼被“新”角标或横幅遮挡导致 I_CHECK_MAIN 失效时，可通过活动入口+等级识别庭院
