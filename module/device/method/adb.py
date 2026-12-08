@@ -228,6 +228,14 @@ class Adb(Connection):
         if m:
             return m.group('package')
 
+        # The task list can end with a background app. Prefer the resumed activity.
+        activities = self.adb_shell(['dumpsys', 'activity', 'activities'])
+        activity_record = r'[=:][ \t]*ActivityRecord\{\S+[ \t]+u\d+[ \t]+(?P<package>[^/\s]+)/'
+        for field in ('topResumedActivity', '(?:mResumedActivity|ResumedActivity)'):
+            resumed = re.search(rf'(?m)^[ \t]*{field}{activity_record}', activities)
+            if resumed:
+                return resumed.group('package')
+
         # try: adb shell dumpsys activity top
         _activityRE = re.compile(
             r'ACTIVITY (?P<package>[^\s]+)/(?P<activity>[^/\s]+) \w+ pid=(?P<pid>\d+)'
