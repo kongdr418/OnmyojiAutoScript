@@ -124,5 +124,230 @@
     "method": "Template matching",
     "threshold": 0.85,
     "description": "新手特权侧边栏入口"
+  },
+  {
+    "itemName": "audio_pack_popup",
+    "imageName": "res_audio_pack_popup.png",
+    "roiFront": "470,200,350,48",
+    "roiBack": "440,180,410,88",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "剧情音频扩展包下载弹窗标题"
+  },
+  {
+    "itemName": "prologue_battle_manual",
+    "imageName": "res_prologue_battle_manual.png",
+    "roiFront": "28,646,68,36",
+    "roiBack": "10,620,110,85",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章强制手动战斗左下角手动标识"
+  },
+  {
+    "itemName": "prologue_enemy_target",
+    "imageName": "res_prologue_enemy_target.png",
+    "roiFront": "703,94,34,34",
+    "roiBack": "380,40,570,260",
+    "method": "Template matching",
+    "threshold": 0.75,
+    "description": "序章手动战斗敌方1级菱形标识"
+  },
+  {
+    "itemName": "prologue_skill_shield",
+    "imageName": "res_prologue_skill_shield.png",
+    "roiFront": "1096,636,56,54",
+    "roiBack": "1070,610,110,100",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "序章引导晴明言灵守技能图标"
+  },
+  {
+    "itemName": "prologue_seimei_shield_target",
+    "imageName": "res_prologue_seimei_shield_target.png",
+    "roiFront": "462,330,36,36",
+    "roiBack": "420,290,120,120",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "序章言灵守指向晴明的蓝色护盾目标"
+  },
+  {
+    "itemName": "prologue_skill_blizzard",
+    "imageName": "res_prologue_skill_blizzard.png",
+    "roiFront": "1096,636,56,54",
+    "roiBack": "1070,610,110,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章引导雪女暴风雪技能图标"
+  },
+  {
+    "itemName": "prologue_tip_basic_skill",
+    "imageName": "res_prologue_tip_basic_skill.png",
+    "roiFront": "860,412,275,36",
+    "roiBack": "820,380,360,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗基础术式引导提示"
+  },
+  {
+    "itemName": "prologue_tip_select_target",
+    "imageName": "res_prologue_tip_select_target.png",
+    "roiFront": "595,344,305,36",
+    "roiBack": "550,310,390,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗选择技能释放目标提示"
+  },
+  {
+    "itemName": "prologue_tip_cooldown",
+    "imageName": "res_prologue_tip_cooldown.png",
+    "roiFront": "880,382,270,36",
+    "roiBack": "840,350,350,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗技能冷却时间提示"
+  },
+  {
+    "itemName": "prologue_tip_action_bar",
+    "imageName": "res_prologue_tip_action_bar.png",
+    "roiFront": "750,334,295,36",
+    "roiBack": "710,305,370,105",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗行动条引导提示"
+  },
+  {
+    "itemName": "prologue_tip_orb_1",
+    "imageName": "res_prologue_tip_orb_1.png",
+    "roiFront": "310,456,320,36",
+    "roiBack": "270,420,400,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗鬼火能量点提示"
+  },
+  {
+    "itemName": "prologue_tip_orb_2",
+    "imageName": "res_prologue_tip_orb_2.png",
+    "roiFront": "560,480,380,36",
+    "roiBack": "520,450,460,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗鬼火条补充提示"
+  },
+  {
+    "itemName": "prologue_tip_orb_3",
+    "imageName": "res_prologue_tip_orb_3.png",
+    "roiFront": "890,418,285,36",
+    "roiBack": "850,390,360,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗技能消耗鬼火提示"
+  },
+  {
+    "itemName": "prologue_summon_lantern",
+    "imageName": "res_prologue_summon_lantern.png",
+    "roiFront": "980,218,34,52",
+    "roiBack": "700,100,560,360",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "序章庭院召唤灯笼核心文字"
+  },
+  {
+    "itemName": "prologue_summon_room",
+    "imageName": "res_prologue_summon_room.png",
+    "roiFront": "154,14,90,42",
+    "roiBack": "120,0,160,70",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章召唤屋顶部标题"
+  },
+  {
+    "itemName": "prologue_summon_draw",
+    "imageName": "res_prologue_summon_draw.png",
+    "roiFront": "380,86,78,88",
+    "roiBack": "350,60,140,140",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "序章召唤画符左上角蓝光边框"
+  },
+  {
+    "itemName": "prologue_summon_mystery",
+    "imageName": "res_prologue_summon_mystery.png",
+    "roiFront": "576,682,104,30",
+    "roiBack": "540,665,180,55",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章召唤屋神秘召唤按钮文字"
+  },
+  {
+    "itemName": "prologue_summon_jade",
+    "imageName": "res_prologue_summon_jade.png",
+    "roiFront": "742,682,104,30",
+    "roiBack": "705,665,180,55",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章召唤屋勾玉召唤按钮文字"
+  },
+  {
+    "itemName": "prologue_summon_normal",
+    "imageName": "res_prologue_summon_normal.png",
+    "roiFront": "412,682,104,30",
+    "roiBack": "375,665,180,55",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章召唤屋普通召唤按钮文字"
+  },
+  {
+    "itemName": "prologue_battle_continue",
+    "imageName": "res_prologue_battle_continue.png",
+    "roiFront": "556,678,168,30",
+    "roiBack": "520,660,240,58",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章战斗胜利或奖励页点击屏幕继续"
+  },
+  {
+    "itemName": "prologue_dialogue_kohaku",
+    "imageName": "res_prologue_dialogue_kohaku.png",
+    "roiFront": "342,556,62,34",
+    "roiBack": "320,540,110,65",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章开场无跳过对话小白姓名"
+  },
+  {
+    "itemName": "prologue_dialogue_seimei",
+    "imageName": "res_prologue_dialogue_seimei.png",
+    "roiFront": "342,556,62,34",
+    "roiBack": "320,540,110,65",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "序章开场无跳过对话晴明姓名"
+  },
+  {
+    "itemName": "deploy_tray_open",
+    "imageName": "res_deploy_tray_open.png",
+    "roiFront": "34,628,76,52",
+    "roiBack": "10,600,130,100",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "换人界面左下角全部按钮"
+  },
+  {
+    "itemName": "deploy_ubume_assist",
+    "imageName": "res_deploy_ubume_assist.png",
+    "roiFront": "262,536,30,32",
+    "roiBack": "250,500,760,90",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "换人界面底部协战借用式神援字角标"
+  },
+  {
+    "itemName": "deploy_ubume_deployed",
+    "imageName": "res_deploy_ubume_deployed.png",
+    "roiFront": "298,508,86,38",
+    "roiBack": "250,495,760,80",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "换人界面已上阵的借用待宵姑获鸟顶部出战标识"
   }
 ]

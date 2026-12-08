@@ -16,5 +16,41 @@
     "method": "Default",
     "keyword": "",
     "description": "战斗结算左侧阴阳师等级，位于第一位角色头像右侧"
+  },
+  {
+    "itemName": "summon_broken_count",
+    "roiFront": "580,12,65,34",
+    "roiBack": "580,12,65,34",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "序章召唤屋顶部破碎的符咒数量"
+  },
+  {
+    "itemName": "summon_mystery_count",
+    "roiFront": "780,12,50,34",
+    "roiBack": "780,12,50,34",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "序章召唤屋顶部神秘的符咒数量"
+  },
+  {
+    "itemName": "summon_jade_count",
+    "roiFront": "960,12,75,34",
+    "roiBack": "960,12,75,34",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "序章召唤屋顶部勾玉数量"
+  },
+  {
+    "itemName": "battle_speed_1",
+    "roiFront": "103,598,46,36",
+    "roiBack": "103,598,46,36",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "1",
+    "description": "新手战斗左下角一倍速标识"
   }
 ]

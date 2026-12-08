@@ -16,6 +16,30 @@ class BorrowShikigamiAssets:
 	C_BEGINNER_WELCOME_CLOSE = RuleClick(roi_front=(1207,94,24,24), roi_back=(1207,94,24,24), name="beginner_welcome_close")
 	# 从初入平安京活动返回庭院
 	C_BORROW_BACK = RuleClick(roi_front=(29,28,24,20), roi_back=(29,28,24,20), name="borrow_back")
+	# 取消剧情音频扩展包下载弹窗
+	C_AUDIO_PACK_CANCEL = RuleClick(roi_front=(418,444,134,56), roi_back=(418,444,134,56), name="audio_pack_cancel")
+	# 点击推进序章无跳过按钮的开场对话
+	C_PROLOGUE_DIALOGUE_NEXT = RuleClick(roi_front=(560,540,160,60), roi_back=(560,540,160,60), name="prologue_dialogue_next")
+	# 序章手动战斗一技能位置
+	C_PROLOGUE_BATTLE_SKILL_1 = RuleClick(roi_front=(998,638,56,56), roi_back=(998,638,56,56), name="prologue_battle_skill_1")
+	# 序章手动战斗二技能位置
+	C_PROLOGUE_BATTLE_SKILL_2 = RuleClick(roi_front=(1098,638,56,56), roi_back=(1098,638,56,56), name="prologue_battle_skill_2")
+	# 序章手动战斗三技能位置
+	C_PROLOGUE_BATTLE_SKILL_3 = RuleClick(roi_front=(1198,638,56,56), roi_back=(1198,638,56,56), name="prologue_battle_skill_3")
+	# 关闭序章战斗引导遮罩或结算页
+	C_PROLOGUE_BATTLE_DISMISS = RuleClick(roi_front=(560,440,160,80), roi_back=(560,440,160,80), name="prologue_battle_dismiss")
+	# 序章召唤屋左上角返回庭院
+	C_PROLOGUE_SUMMON_BACK = RuleClick(roi_front=(34,16,36,34), roi_back=(34,16,36,34), name="prologue_summon_back")
+	# 序章召唤屋神秘召唤图标点击区
+	C_PROLOGUE_SUMMON_MYSTERY_ICON = RuleClick(roi_front=(598,600,64,54), roi_back=(598,600,64,54), name="prologue_summon_mystery_icon")
+	# 序章召唤屋勾玉召唤图标点击区
+	C_PROLOGUE_SUMMON_JADE_ICON = RuleClick(roi_front=(762,600,64,54), roi_back=(762,600,64,54), name="prologue_summon_jade_icon")
+	# 序章召唤屋普通召唤图标点击区
+	C_PROLOGUE_SUMMON_NORMAL_ICON = RuleClick(roi_front=(434,600,64,54), roi_back=(434,600,64,54), name="prologue_summon_normal_icon")
+	# 准备页我方式神蓝色区域，用于打开换人界面
+	C_PREPARE_TEAM_AREA = RuleClick(roi_front=(520,420,120,80), roi_back=(520,420,120,80), name="prepare_team_area")
+	# 换人界面中位出战槽拖动目标区
+	C_DEPLOY_CENTER_SLOT = RuleClick(roi_front=(610,340,60,60), roi_back=(610,340,60,60), name="deploy_center_slot")
 
 
 	# Image Rule Assets
@@ -47,6 +71,56 @@ class BorrowShikigamiAssets:
 	I_BEGINNER_BORROW_ENTRY = RuleImage(roi_front=(54,439,72,25), roi_back=(25,330,150,180), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_beginner_borrow_entry.png")
 	# 新手特权侧边栏入口
 	I_BEGINNER_PRIVILEGE = RuleImage(roi_front=(43,390,119,34), roi_back=(25,280,150,155), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_beginner_privilege.png")
+	# 剧情音频扩展包下载弹窗标题
+	I_AUDIO_PACK_POPUP = RuleImage(roi_front=(470,200,350,48), roi_back=(440,180,410,88), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_audio_pack_popup.png")
+	# 序章强制手动战斗左下角手动标识
+	I_PROLOGUE_BATTLE_MANUAL = RuleImage(roi_front=(28,646,68,36), roi_back=(10,620,110,85), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_battle_manual.png")
+	# 序章手动战斗敌方1级菱形标识
+	I_PROLOGUE_ENEMY_TARGET = RuleImage(roi_front=(703,94,34,34), roi_back=(380,40,570,260), threshold=0.75, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_enemy_target.png")
+	# 序章引导晴明言灵守技能图标
+	I_PROLOGUE_SKILL_SHIELD = RuleImage(roi_front=(1096,636,56,54), roi_back=(1070,610,110,100), threshold=0.9, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_skill_shield.png")
+	# 序章言灵守指向晴明的蓝色护盾目标
+	I_PROLOGUE_SEIMEI_SHIELD_TARGET = RuleImage(roi_front=(462,330,36,36), roi_back=(420,290,120,120), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_seimei_shield_target.png")
+	# 序章引导雪女暴风雪技能图标
+	I_PROLOGUE_SKILL_BLIZZARD = RuleImage(roi_front=(1096,636,56,54), roi_back=(1070,610,110,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_skill_blizzard.png")
+	# 序章战斗基础术式引导提示
+	I_PROLOGUE_TIP_BASIC_SKILL = RuleImage(roi_front=(860,412,275,36), roi_back=(820,380,360,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_basic_skill.png")
+	# 序章战斗选择技能释放目标提示
+	I_PROLOGUE_TIP_SELECT_TARGET = RuleImage(roi_front=(595,344,305,36), roi_back=(550,310,390,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_select_target.png")
+	# 序章战斗技能冷却时间提示
+	I_PROLOGUE_TIP_COOLDOWN = RuleImage(roi_front=(880,382,270,36), roi_back=(840,350,350,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_cooldown.png")
+	# 序章战斗行动条引导提示
+	I_PROLOGUE_TIP_ACTION_BAR = RuleImage(roi_front=(750,334,295,36), roi_back=(710,305,370,105), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_action_bar.png")
+	# 序章战斗鬼火能量点提示
+	I_PROLOGUE_TIP_ORB_1 = RuleImage(roi_front=(310,456,320,36), roi_back=(270,420,400,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_orb_1.png")
+	# 序章战斗鬼火条补充提示
+	I_PROLOGUE_TIP_ORB_2 = RuleImage(roi_front=(560,480,380,36), roi_back=(520,450,460,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_orb_2.png")
+	# 序章战斗技能消耗鬼火提示
+	I_PROLOGUE_TIP_ORB_3 = RuleImage(roi_front=(890,418,285,36), roi_back=(850,390,360,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_tip_orb_3.png")
+	# 序章庭院召唤灯笼核心文字
+	I_PROLOGUE_SUMMON_LANTERN = RuleImage(roi_front=(980,218,34,52), roi_back=(700,100,560,360), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_summon_lantern.png")
+	# 序章召唤屋顶部标题
+	I_PROLOGUE_SUMMON_ROOM = RuleImage(roi_front=(154,14,90,42), roi_back=(120,0,160,70), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_summon_room.png")
+	# 序章召唤画符左上角蓝光边框
+	I_PROLOGUE_SUMMON_DRAW = RuleImage(roi_front=(380,86,78,88), roi_back=(350,60,140,140), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_summon_draw.png")
+	# 序章召唤屋神秘召唤按钮文字
+	I_PROLOGUE_SUMMON_MYSTERY = RuleImage(roi_front=(576,682,104,30), roi_back=(540,665,180,55), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_summon_mystery.png")
+	# 序章召唤屋勾玉召唤按钮文字
+	I_PROLOGUE_SUMMON_JADE = RuleImage(roi_front=(742,682,104,30), roi_back=(705,665,180,55), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_summon_jade.png")
+	# 序章召唤屋普通召唤按钮文字
+	I_PROLOGUE_SUMMON_NORMAL = RuleImage(roi_front=(412,682,104,30), roi_back=(375,665,180,55), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_summon_normal.png")
+	# 序章战斗胜利或奖励页点击屏幕继续
+	I_PROLOGUE_BATTLE_CONTINUE = RuleImage(roi_front=(556,678,168,30), roi_back=(520,660,240,58), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_battle_continue.png")
+	# 序章开场无跳过对话小白姓名
+	I_PROLOGUE_DIALOGUE_KOHAKU = RuleImage(roi_front=(342,556,62,34), roi_back=(320,540,110,65), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_dialogue_kohaku.png")
+	# 序章开场无跳过对话晴明姓名
+	I_PROLOGUE_DIALOGUE_SEIMEI = RuleImage(roi_front=(342,556,62,34), roi_back=(320,540,110,65), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_prologue_dialogue_seimei.png")
+	# 换人界面左下角全部按钮
+	I_DEPLOY_TRAY_OPEN = RuleImage(roi_front=(34,628,76,52), roi_back=(10,600,130,100), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_deploy_tray_open.png")
+	# 换人界面底部协战借用式神援字角标
+	I_DEPLOY_UBUME_ASSIST = RuleImage(roi_front=(262,536,30,32), roi_back=(250,500,760,90), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_deploy_ubume_assist.png")
+	# 换人界面已上阵的借用待宵姑获鸟顶部出战标识
+	I_DEPLOY_UBUME_DEPLOYED = RuleImage(roi_front=(298,508,86,38), roi_back=(250,495,760,80), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_deploy_ubume_deployed.png")
 
 
 	# Ocr Rule Assets
@@ -54,3 +128,16 @@ class BorrowShikigamiAssets:
 	O_ACCOUNT_LEVEL = RuleOcr(roi=(7,20,26,22), area=(7,20,26,22), mode="Single", method="Default", keyword="", name="account_level")
 	# 战斗结算左侧阴阳师等级，位于第一位角色头像右侧
 	O_ACCOUNT_RESULT_LEVEL = RuleOcr(roi=(388,347,27,28), area=(388,347,27,28), mode="Single", method="Default", keyword="", name="account_result_level")
+	# 序章召唤屋顶部破碎的符咒数量
+	O_SUMMON_BROKEN_COUNT = RuleOcr(roi=(580,12,65,34), area=(580,12,65,34), mode="Digit", method="Default", keyword="", name="summon_broken_count")
+	# 序章召唤屋顶部神秘的符咒数量
+	O_SUMMON_MYSTERY_COUNT = RuleOcr(roi=(780,12,50,34), area=(780,12,50,34), mode="Digit", method="Default", keyword="", name="summon_mystery_count")
+	# 序章召唤屋顶部勾玉数量
+	O_SUMMON_JADE_COUNT = RuleOcr(roi=(960,12,75,34), area=(960,12,75,34), mode="Digit", method="Default", keyword="", name="summon_jade_count")
+	# 新手战斗左下角一倍速标识
+	O_BATTLE_SPEED_1 = RuleOcr(roi=(103,598,46,36), area=(103,598,46,36), mode="Digit", method="Default", keyword="1", name="battle_speed_1")
+
+
+	# Swipe Rule Assets
+	# 序章召唤画符横向滑动轨迹
+	S_PROLOGUE_SUMMON_DRAW = RuleSwipe(roi_front=(470,295,60,40), roi_back=(760,295,60,40), mode="default", name="prologue_summon_draw")

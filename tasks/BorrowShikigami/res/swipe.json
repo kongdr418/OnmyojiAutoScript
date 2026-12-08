@@ -1,0 +1,9 @@
+[
+  {
+    "itemName": "prologue_summon_draw",
+    "roiFront": "470,295,60,40",
+    "roiBack": "760,295,60,40",
+    "mode": "default",
+    "description": "序章召唤画符横向滑动轨迹"
+  }
+]

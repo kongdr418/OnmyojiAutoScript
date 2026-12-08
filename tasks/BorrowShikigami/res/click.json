@@ -12,5 +12,89 @@
     "roiBack": "29,28,24,20",
     "profile": "High",
     "description": "从初入平安京活动返回庭院"
+  },
+  {
+    "itemName": "audio_pack_cancel",
+    "roiFront": "418,444,134,56",
+    "roiBack": "418,444,134,56",
+    "profile": "High",
+    "description": "取消剧情音频扩展包下载弹窗"
+  },
+  {
+    "itemName": "prologue_dialogue_next",
+    "roiFront": "560,540,160,60",
+    "roiBack": "560,540,160,60",
+    "profile": "High",
+    "description": "点击推进序章无跳过按钮的开场对话"
+  },
+  {
+    "itemName": "prologue_battle_skill_1",
+    "roiFront": "998,638,56,56",
+    "roiBack": "998,638,56,56",
+    "profile": "High",
+    "description": "序章手动战斗一技能位置"
+  },
+  {
+    "itemName": "prologue_battle_skill_2",
+    "roiFront": "1098,638,56,56",
+    "roiBack": "1098,638,56,56",
+    "profile": "High",
+    "description": "序章手动战斗二技能位置"
+  },
+  {
+    "itemName": "prologue_battle_skill_3",
+    "roiFront": "1198,638,56,56",
+    "roiBack": "1198,638,56,56",
+    "profile": "High",
+    "description": "序章手动战斗三技能位置"
+  },
+  {
+    "itemName": "prologue_battle_dismiss",
+    "roiFront": "560,440,160,80",
+    "roiBack": "560,440,160,80",
+    "profile": "High",
+    "description": "关闭序章战斗引导遮罩或结算页"
+  },
+  {
+    "itemName": "prologue_summon_back",
+    "roiFront": "34,16,36,34",
+    "roiBack": "34,16,36,34",
+    "profile": "High",
+    "description": "序章召唤屋左上角返回庭院"
+  },
+  {
+    "itemName": "prologue_summon_mystery_icon",
+    "roiFront": "598,600,64,54",
+    "roiBack": "598,600,64,54",
+    "profile": "High",
+    "description": "序章召唤屋神秘召唤图标点击区"
+  },
+  {
+    "itemName": "prologue_summon_jade_icon",
+    "roiFront": "762,600,64,54",
+    "roiBack": "762,600,64,54",
+    "profile": "High",
+    "description": "序章召唤屋勾玉召唤图标点击区"
+  },
+  {
+    "itemName": "prologue_summon_normal_icon",
+    "roiFront": "434,600,64,54",
+    "roiBack": "434,600,64,54",
+    "profile": "High",
+    "description": "序章召唤屋普通召唤图标点击区"
+  },
+  {
+    "itemName": "prepare_team_area",
+    "roiFront": "520,420,120,80",
+    "roiBack": "520,420,120,80",
+    "profile": "High",
+    "description": "准备页我方式神蓝色区域，用于打开换人界面"
+  },
+  {
+    "itemName": "deploy_center_slot",
+    "roiFront": "610,340,60,60",
+    "roiBack": "610,340,60,60",
+    "profile": "High",
+    "description": "换人界面中位出战槽拖动目标区"
   }
 ]

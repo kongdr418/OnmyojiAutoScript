@@ -1,9 +1,12 @@
 from module.base.timer import Timer
 from module.logger import logger
+from tasks.AutoStory.assets import AutoStoryAssets
 from tasks.AutoStory.script_task import handle_startup_popup
 from tasks.BorrowShikigami.assets import BorrowShikigamiAssets
+from tasks.Component.GeneralBattle.general_battle import BattleAction
 from tasks.ExperienceYoukai.script_task import ScriptTask as ExperienceYoukaiTask
-from tasks.GameUi.page import any_of, page_battle, page_team
+from tasks.GameUi.assets import GameUiAssets
+from tasks.GameUi.page import any_of, page_battle, page_main, page_team
 from tasks.Restart.assets import RestartAssets
 
 
@@ -12,13 +15,44 @@ class LevelingBattleFailed(Exception):
 
 
 def register_beginner_battle(task):
-    """为起号任务的页面副本补充左下角“自动”识别。"""
+    """为起号任务的页面副本补充左下角“自动/手动”识别。"""
     page = task.navigator.resolve_page(page_battle)
-    page.recognizer = any_of(page.recognizer, task.O_BATTLE_AUTO)
+    page.recognizer = any_of(page.recognizer, task.O_BATTLE_AUTO, task.O_BATTLE_HAND)
+
+
+def is_beginner_courtyard_main(task) -> bool:
+    """新号庭院可能因“新”角标或横幅遮挡皮肤锚点，结合活动入口与等级兜底识别庭院。"""
+    if task.appear(AutoStoryAssets.I_CHECK_MAIN_SET) or not task.appear(GameUiAssets.I_ACT_LIST_EXPAND):
+        return False
+    text = BorrowShikigamiAssets.O_ACCOUNT_LEVEL.ocr(task.device.image).strip()
+    return text.isascii() and text.isdigit() and len(text) <= 2 and 1 <= int(text) <= 60
+
+
+def register_beginner_main(task):
+    """为起号任务的页面副本补充庭院识别兜底。"""
+    page = task.navigator.resolve_page(page_main)
+    page.recognizer = any_of(page.recognizer, is_beginner_courtyard_main)
+
+
+def handle_beginner_battle_controls(task) -> bool:
+    """新手战斗中检测到手动或一倍速时，切为自动与二倍速。"""
+    if task.ocr_appear_click(task.O_BATTLE_HAND, interval=0.8):
+        logger.info('15级起号：战斗中检测到手动模式，切换为自动')
+        return True
+    if task.ocr_appear_click(BorrowShikigamiAssets.O_BATTLE_SPEED_1, interval=1):
+        logger.info('15级起号：战斗中检测到一倍速，切换为二倍速')
+        return True
+    return False
 
 
 def handle_leveling_popup(task) -> bool:
-    """处理起号途中的手机提示、小白引导和功能解锁弹窗。"""
+    """处理起号途中的手机提示、音频扩展包、小白引导和功能解锁弹窗。"""
+    if task.appear(BorrowShikigamiAssets.I_AUDIO_PACK_POPUP):
+        task.appear_then_click(
+            BorrowShikigamiAssets.I_AUDIO_PACK_POPUP,
+            action=BorrowShikigamiAssets.C_AUDIO_PACK_CANCEL, interval=1,
+        )
+        return True
     if task.appear(BorrowShikigamiAssets.I_BEGINNER_WELCOME):
         task.appear_then_click(
             BorrowShikigamiAssets.I_BEGINNER_WELCOME,
@@ -43,6 +77,7 @@ class LevelingBattleMixin:
     def __init__(self, config, device):
         super().__init__(config, device)
         register_beginner_battle(self)
+        register_beginner_main(self)
         self.successful_battles = 0
 
     def screenshot(self):
@@ -50,6 +85,11 @@ class LevelingBattleMixin:
             image = super().screenshot()
             if not handle_leveling_popup(self):
                 return image
+
+    def _handle_in_battle(self, context, config):
+        if handle_beginner_battle_controls(self):
+            return BattleAction.CONTINUE
+        return super()._handle_in_battle(context, config)
 
     def run_general_battle(self, *args, **kwargs):
         won = super().run_general_battle(*args, **kwargs)
