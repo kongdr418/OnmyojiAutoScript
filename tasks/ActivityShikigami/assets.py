@@ -331,7 +331,7 @@ class ActivityShikigamiAssets:
 	# 活动剧情跳过按钮
 	I_ACTIVITY_SKIP = RuleImage(roi_front=(1159,37,51,22), roi_back=(1141,27,86,43), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/navigation/page_activity_skip.png")
 	# 活动弹窗右上角关闭叉号
-	I_ACTIVITY_GENERAL_CLOSE_RED = RuleImage(roi_front=(1076,182,46,44), roi_back=(1000,60,260,240), threshold=0.85, method="Template matching", file="./tasks/ActivityShikigami/as/navigation/page_activity_general_close_red.png")
+	I_ACTIVITY_GENERAL_CLOSE_RED = RuleImage(roi_front=(1149,169,40,32), roi_back=(1008,0,272,274), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/navigation/page_activity_general_close_red.png")
 	#
 	I_ACTIVITY_SKIP_ENSURE = RuleImage(roi_front=(719,446,120,30), roi_back=(679,417,192,85), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/navigation/page_activity_skip_ensure.png")
 	# 通用返回按钮1：左上角圆框返回箭头

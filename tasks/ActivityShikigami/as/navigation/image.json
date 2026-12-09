@@ -102,10 +102,10 @@
   {
     "itemName": "activity_general_close_red",
     "imageName": "page_activity_general_close_red.png",
-    "roiFront": "1076,182,46,44",
-    "roiBack": "1000,60,260,240",
+    "roiFront": "1149,169,40,32",
+    "roiBack": "1008,0,272,274",
     "method": "Template matching",
-    "threshold": 0.85,
+    "threshold": 0.8,
     "profile": "High",
     "description": "活动弹窗右上角关闭叉号"
   },
