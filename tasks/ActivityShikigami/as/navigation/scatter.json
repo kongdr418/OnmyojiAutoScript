@@ -1,0 +1,16 @@
+[
+  {
+    "itemName": "safe_random_click_area_act",
+    "roiFront": "15,180,95,240",
+    "roiBack": "15,180,95,240",
+    "polygon": [
+      [15, 180],
+      [110, 180],
+      [110, 420],
+      [15, 420]
+    ],
+    "focusCount": 3,
+    "functional": false,
+    "description": "活动结算安全随机点击区域（左侧空白区）"
+  }
+]
