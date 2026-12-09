@@ -49,7 +49,7 @@ class RichManAct:
                 if not self.appear(self.I_RM_THROW):
                     time.sleep(0.3)
                     continue
-                if self._sync_rich_man_team_lock(switch_loadout=common_loadout_required):
+                if self._sync_rich_man_team_lock():
                     continue
 
                 if self._boss_should_enter():
@@ -295,8 +295,7 @@ class RichManAct:
     def _run_rich_man_fight(self, switch_loadout: bool):
         logger.hr('RichMan fight task', 3)
         source = self.battle_config('rich_man')
-        battle = source.copy(update={
-            'lock_team_enable': False,
+        battle = source.model_copy(update={
             'preset_enable': source.preset_enable and switch_loadout,
             'continuous_battle': False,
             'max_continuous': 0,
@@ -312,8 +311,7 @@ class RichManAct:
         logger.hr('RichMan boss fight task', 3)
         self._enter_boss_fight_by_anchor()
         source = self.battle_config('rich_man')
-        battle = source.copy(update={
-            'lock_team_enable': False,
+        battle = source.model_copy(update={
             'preset_enable': source.preset_enable and switch_loadout,
             'continuous_battle': False,
             'max_continuous': 0,
@@ -365,12 +363,11 @@ class RichManAct:
         else:
             logger.warning(f'RichMan {mode} fight challenge button not found')
 
-    def _sync_rich_man_team_lock(self, switch_loadout: bool) -> bool:
+    def _sync_rich_man_team_lock(self) -> bool:
         conf = self.battle_config('rich_man')
-        should_lock = conf.lock_team_enable and not (conf.preset_enable and switch_loadout)
         return self.ui_click_until_appear(self.I_RM_MAIN_UNLOCK,
                    page_check=self.I_RM_THROW,
-                   expected_present=not (should_lock))
+                   expected_present=not conf.lock_team_enable)
 
     def _wait_for_stable_throw_before_next_round(self):
         """连续确认投掷键稳定出现，并随机停顿后才允许下一轮投掷。"""

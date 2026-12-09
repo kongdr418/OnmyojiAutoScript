@@ -1,0 +1,9 @@
+[
+  {
+    "itemName": "click_exploration_grid",
+    "roiFront": "30,112,184,64",
+    "roiBack": "2,90,259,102",
+    "profile": "High",
+    "description": "探索新格子"
+  }
+]

@@ -13,6 +13,29 @@ from pydantic import BaseModel, Field, model_validator, validator
 from module.logger import logger
 from module.config.multi_select import normalize_multi_select
 from tasks.Component.GeneralBattle.config_general_battle import GeneralBattleConfig
+def migrate_action_soul_settings(data, actions):
+    if not isinstance(data, dict):
+        return data
+    data = dict(data)
+    for action in actions:
+        by_name_key = f'enable_switch_{action}_by_name'
+        name_key = f'{action}_group_team_name'
+        if data.pop(by_name_key, False):
+            name_val = str(data.get(name_key, '') or '').strip()
+            if name_val:
+                data[f'enable_switch_{action}'] = True
+                data[f'{action}_group_team'] = name_val
+        data.pop(name_key, None)
+    return data
+
+
+def validate_action_soul_settings(config, actions):
+    for action in actions:
+        if not getattr(config, f'enable_switch_{action}', False):
+            continue
+        target = str(getattr(config, f'{action}_group_team', '') or '').strip()
+        if not target or target == '-1,-1' or ',' not in target:
+            logger.warning(f'SwitchSoul [{action.upper()}] invalid group_team: {target!r}')
 from tasks.Component.config_base import ConfigBase, Time
 from tasks.Component.config_scheduler import Scheduler
 
@@ -21,6 +44,7 @@ class ActivityTask(str, Enum):
     EXPLORATION = '探索'
     RICH_MAN = '大富翁'
     FAKE_GOD = '伪神'
+    GRID_WALK = '走格子'
     CLIMB = '爬塔'
     BOSS = '首领'
 
@@ -32,10 +56,17 @@ class ClimbTask(str, Enum):
     AP100 = '百体'
 
 
-ACTIVITY_EXECUTION_ORDER = ('探索', '大富翁', '伪神', '爬塔', '首领')
+class ExplorationTask(str, Enum):
+    MAIN = '主线'
+    ENCOUNTER = '遭遇战'
+    BRANCH = '支线'
+
+
+ACTIVITY_EXECUTION_ORDER = ('探索', '大富翁', '伪神', '走格子', '爬塔', '首领')
 ACTIVITY_NAME_TO_FIELD = {
     '大富翁': 'rich_man',
     '伪神': 'fakegod',
+    '走格子': 'gridwalk',
     '爬塔': 'climb',
     '探索': 'exploration',
     '首领': 'boss',
@@ -54,24 +85,31 @@ ACTIVITY_NAME_ALIASES = {
     'fake_god': '伪神',
     '伪神': '伪神',
     '伪神降临': '伪神',
+    '走格子': '走格子',
+    'gridwalk': '走格子',
     '首领boss': '首领',
     '首领': '首领',
     'boss': '首领',
 }
 CLIMB_TYPES = ('pass', 'ap', 'ap100')
-BATTLE_TYPES = ('rich_man', *CLIMB_TYPES, 'pass_hard', 'boss', 'fakegod')
+BATTLE_TYPES = ('rich_man', *CLIMB_TYPES, 'pass_hard', 'boss', 'fakegod', 'gridwalk')
 
 
 class GeneralConfig(ConfigBase):
-    task_sequence: list[ActivityTask] = Field(
-        default=[ActivityTask.CLIMB],
-        title='活动启用', json_schema_extra={'ui_exclusive_groups': [['探索', '大富翁', '伪神']]},
-    )
+    enable_gridwalk: bool = Field(default=True, title='启用走格子')
+    enable_climb: bool = Field(default=True, title='启用爬塔')
+    enable_boss: bool = Field(default=False, title='启用首领')
+    enable_exploration: bool = Field(default=False, title='启用探索')
+    enable_rich_man: bool = Field(default=False, title='启用大富翁')
+    enable_fake_god: bool = Field(default=False, title='启用伪神')
+    enable_climb_ap: bool = Field(default=True, title='爬塔-体力')
+    enable_climb_easy: bool = Field(default=False, title='爬塔-简单')
+    enable_climb_hard: bool = Field(default=False, title='爬塔-困难')
+    enable_climb_ap100: bool = Field(default=False, title='爬塔-百体')
+    enable_exp_main: bool = Field(default=True, title='探索-主线')
+    enable_exp_encounter: bool = Field(default=True, title='探索-遭遇战')
+    enable_exp_branch: bool = Field(default=True, title='探索-支线')
     throw_limit: int = Field(default=0, title='Throw Limit', ge=0)
-    climb_task_sequence: list[ClimbTask] = Field(
-        default=[ClimbTask.EASY],
-        title='爬塔启用',
-    )
     ap_limit: int = Field(default=0, title='Ap Limit', ge=0)
     pass_limit: str = Field(
         default='0',
@@ -81,6 +119,7 @@ class GeneralConfig(ConfigBase):
     boss_limit: int = Field(default=0, title='Boss Limit', ge=0)
     ap100_limit: int = Field(default=0, title='Ap100 Limit', ge=0)
     fakegod_limit: int = Field(default=0, title='Fakegod Limit', ge=0)
+    gridwalk_limit: int = Field(default=0, title='走格子战斗次数', ge=0)
     limit_time: Time = Field(
         default=Time(hour=1, minute=30),
         title='Activity Limit Time',
@@ -114,24 +153,46 @@ class GeneralConfig(ConfigBase):
 
     @model_validator(mode='before')
     @classmethod
-    def split_legacy_climb_boss(cls, data):
+    def migrate_multi_enum_to_booleans(cls, data):
         if not isinstance(data, dict):
             return data
         data = dict(data)
-        climb = data.get('climb_task_sequence')
-        legacy_boss = climb is None or '首领' in climb
-        if climb is not None:
-            data['climb_task_sequence'] = [item for item in climb if item != '首领']
-        # Only migrate the previous structure; a saved four-mode list marks the split.
-        if legacy_boss and data.get('task_sequence') is not None:
-            sequence = normalize_multi_select(data['task_sequence'])
-            names = [part.strip() for item in sequence
-                     for part in re.split(r'[,，;；\n\r]+', str(item.value if isinstance(item, ActivityTask) else item))
-                     if part.strip()]
-            names = [ACTIVITY_NAME_ALIASES.get(name.lower(), name) for name in names]
-            if '爬塔' in names and '首领' not in names:
-                names.insert(names.index('爬塔') + 1, '首领')
-            data['task_sequence'] = names
+        legacy_tasks = data.pop('task_sequence', None)
+        if legacy_tasks is not None and not any(
+            k in data for k in ('enable_gridwalk', 'enable_climb', 'enable_boss', 'enable_exploration', 'enable_rich_man', 'enable_fake_god')
+        ):
+            seq = normalize_multi_select(legacy_tasks)
+            names = {
+                ACTIVITY_NAME_ALIASES.get(part.strip().lower(), part.strip())
+                for item in seq
+                for part in re.split(r'[,，;；\n\r]+', str(item.value if isinstance(item, ActivityTask) else item))
+                if part.strip()
+            }
+            data['enable_gridwalk'] = '走格子' in names
+            data['enable_climb'] = '爬塔' in names
+            data['enable_boss'] = '首领' in names
+            data['enable_exploration'] = '探索' in names
+            data['enable_rich_man'] = '大富翁' in names
+            data['enable_fake_god'] = '伪神' in names
+
+        legacy_climb = data.pop('climb_task_sequence', None)
+        if legacy_climb is not None and not any(
+            k in data for k in ('enable_climb_ap', 'enable_climb_easy', 'enable_climb_hard', 'enable_climb_ap100')
+        ):
+            seq = {str(item.value if isinstance(item, ClimbTask) else item).strip() for item in normalize_multi_select(legacy_climb)}
+            data['enable_climb_ap'] = '体力' in seq
+            data['enable_climb_easy'] = '简单' in seq
+            data['enable_climb_hard'] = '困难' in seq
+            data['enable_climb_ap100'] = '百体' in seq
+
+        legacy_exp = data.pop('exploration_task_sequence', None)
+        if legacy_exp is not None and not any(
+            k in data for k in ('enable_exp_main', 'enable_exp_encounter', 'enable_exp_branch')
+        ):
+            seq = {str(item.value if isinstance(item, ExplorationTask) else item).strip() for item in normalize_multi_select(legacy_exp)}
+            data['enable_exp_main'] = '主线' in seq
+            data['enable_exp_encounter'] = '遭遇战' in seq
+            data['enable_exp_branch'] = '支线' in seq
         return data
 
     @property
@@ -146,28 +207,46 @@ class GeneralConfig(ConfigBase):
 
     @property
     def task_sequence_v(self) -> list[str]:
-        selected = [
-            item.value if isinstance(item, ActivityTask) else str(item)
-            for item in self.task_sequence
-        ]
+        flag_map = {
+            '探索': self.enable_exploration,
+            '大富翁': self.enable_rich_man,
+            '伪神': self.enable_fake_god,
+            '走格子': self.enable_gridwalk,
+            '爬塔': self.enable_climb,
+            '首领': self.enable_boss,
+        }
         return [
-            name for name in ACTIVITY_EXECUTION_ORDER if name in selected and self.activity_enabled(name)
+            name for name in ACTIVITY_EXECUTION_ORDER if flag_map.get(name, False) and self.activity_enabled(name)
         ]
 
     @property
     def climb_sequence_v(self) -> list[str]:
         """困难、简单、体力、百体固定优先级，跳过次数为零的项。"""
-        actions = {'体力': 'ap', '简单': 'pass_easy', '困难': 'pass_hard',
-                   '百体': 'ap100'}
+        checks = (
+            (self.enable_climb_hard, 'pass_hard'),
+            (self.enable_climb_easy, 'pass_easy'),
+            (self.enable_climb_ap, 'ap'),
+            (self.enable_climb_ap100, 'ap100'),
+        )
         result = []
-        for item in (ClimbTask.HARD, ClimbTask.EASY, ClimbTask.AP, ClimbTask.AP100):
-            if item not in self.climb_task_sequence:
+        for enabled, name in checks:
+            if not enabled:
                 continue
-            name = actions[item.value if isinstance(item, ClimbTask) else item]
             limit = (self.pass_limit_for(name[5:]) if name.startswith('pass_')
                      else self.limit_for(name))
             if limit > 0 and name not in result:
                 result.append(name)
+        return result
+
+    @property
+    def exploration_task_sequence(self) -> list[ExplorationTask]:
+        result = []
+        if self.enable_exp_main:
+            result.append(ExplorationTask.MAIN)
+        if self.enable_exp_encounter:
+            result.append(ExplorationTask.ENCOUNTER)
+        if self.enable_exp_branch:
+            result.append(ExplorationTask.BRANCH)
         return result
 
     @property
@@ -196,6 +275,8 @@ class GeneralConfig(ConfigBase):
             return bool(self.climb_sequence_v)
         if field == 'boss':
             return self.boss_limit > 0
+        if field == 'gridwalk':
+            return self.gridwalk_limit > 0
         return self.fakegod_limit > 0
 
     def limit_for(self, action_type: str) -> int:
@@ -214,42 +295,6 @@ class GeneralConfig(ConfigBase):
         if any(not part.isdigit() for part in parts):
             raise ValueError('门票战斗次数只能填写非负整数')
         return ','.join(str(int(part)) for part in parts)
-
-    @validator('task_sequence', pre=True, always=True)
-    def parse_task_sequence(cls, value):
-        """兼容旧版填空字符串和多选列表，统一为现有活动选项。"""
-        if value is None:
-            values = list(ACTIVITY_EXECUTION_ORDER)
-        else:
-            values = normalize_multi_select(value)
-
-        # 旧版文本框可能使用中文分隔符；部分界面会将整段文本包装成列表。
-        names = []
-        for item in values:
-            if isinstance(item, ActivityTask):
-                names.append(item)
-            else:
-                names.extend(re.split(r'[,，;；\n\r]+', str(item)))
-
-        selected = []
-        for raw_name in names:
-            if isinstance(raw_name, ActivityTask):
-                name = raw_name.value
-            else:
-                raw_name = str(raw_name).strip()
-                if not raw_name:
-                    continue
-                name = ACTIVITY_NAME_ALIASES.get(raw_name.lower())
-            if name is None:
-                raise ValueError(
-                    f'任务启用项仅支持 {", ".join(ACTIVITY_EXECUTION_ORDER)}，当前为 {raw_name}'
-                )
-            if name not in selected:
-                selected.append(name)
-        # 旧配置可能同时启用互斥活动，按固定优先级保留一个。
-        exclusive = next((name for name in ACTIVITY_EXECUTION_ORDER[:3] if name in selected), None)
-        return [name for name in ACTIVITY_EXECUTION_ORDER
-                if name in selected and (name not in ACTIVITY_EXECUTION_ORDER[:3] or name == exclusive)]
 
     @validator('limit_time', pre=True, always=True)
     def parse_limit_time(cls, value):
@@ -279,82 +324,58 @@ class GeneralConfig(ConfigBase):
         return f'{lower},{upper}'
 
 
-def check_soul_by_number(enable_switch: bool, group_team: str, label: str):
-    if not enable_switch:
-        return
-    parts = group_team.split(',') if group_team else []
-    if len(parts) != 2 or not all(part.strip().isdigit() for part in parts):
-        raise ValueError(f'[{label}]御魂预设必须为数字组号和队伍号，格式为 组号,队伍号')
-
-
-def check_soul_by_ocr(enable_switch: bool, group_team_name: str, label: str):
-    if not enable_switch:
-        return
-    parts = group_team_name.split(',') if group_team_name else []
-    if len(parts) != 2 or not all(part.strip() for part in parts):
-        raise ValueError(f'[{label}]御魂预设名称必须为 组名,队伍名')
+SOUL_ACTIONS = ('exp_encounter', *BATTLE_TYPES)
 
 
 class SwitchSoulConfig(BaseModel):
-    enable_switch_exp_encounter: bool = Field(default=False)
-    exp_encounter_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_exp_encounter_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    exp_encounter_group_team_name: str = Field(default='')
+    legacy_soul_config_fields: ClassVar[frozenset[str]] = frozenset(
+        field for action in SOUL_ACTIONS
+        for field in (f'enable_switch_{action}_by_name', f'{action}_group_team_name')
+    )
 
-    enable_switch_rich_man: bool = Field(default=False)
-    rich_man_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_rich_man_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    rich_man_group_team_name: str = Field(default='')
+    enable_switch_exp_encounter: bool = Field(default=False, title='enable')
+    exp_encounter_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
 
-    enable_switch_ap: bool = Field(default=False)
-    ap_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_ap_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    ap_group_team_name: str = Field(default='')
+    enable_switch_rich_man: bool = Field(default=False, title='enable')
+    rich_man_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
 
-    enable_switch_pass: bool = Field(default=False)
-    pass_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_pass_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    pass_group_team_name: str = Field(default='')
+    enable_switch_ap: bool = Field(default=False, title='enable')
+    ap_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
 
-    enable_switch_pass_hard: bool = Field(default=False)
-    pass_hard_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_pass_hard_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    pass_hard_group_team_name: str = Field(default='')
+    enable_switch_pass: bool = Field(default=False, title='enable')
+    pass_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
 
-    enable_switch_boss: bool = Field(default=False)
-    boss_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_boss_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    boss_group_team_name: str = Field(default='')
+    enable_switch_pass_hard: bool = Field(default=False, title='enable')
+    pass_hard_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
 
-    enable_switch_ap100: bool = Field(default=False)
-    ap100_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_ap100_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    ap100_group_team_name: str = Field(default='')
+    enable_switch_boss: bool = Field(default=False, title='enable')
+    boss_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
 
-    enable_switch_fakegod: bool = Field(default=False)
-    fakegod_group_team: str = Field(default='-1,-1', description='switch_group_team_help')
-    enable_switch_fakegod_by_name: bool = Field(default=False, description='enable_switch_by_name_help')
-    fakegod_group_team_name: str = Field(default='')
+    enable_switch_ap100: bool = Field(default=False, title='enable')
+    ap100_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
+
+    enable_switch_fakegod: bool = Field(default=False, title='enable')
+    fakegod_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
+
+    enable_switch_gridwalk: bool = Field(default=False, title='enable')
+    gridwalk_group_team: str = Field(default='-1,-1', title='switch_group_team', description='switch_group_team_help')
+
+    @model_validator(mode='before')
+    @classmethod
+    def migrate_named_souls(cls, data):
+        return migrate_action_soul_settings(data, SOUL_ACTIONS)
 
     def validate_switch_soul(self):
-        for label in ('exp_encounter', *BATTLE_TYPES):
-            check_soul_by_number(
-                getattr(self, f'enable_switch_{label}'),
-                getattr(self, f'{label}_group_team'),
-                label.upper(),
-            )
-            check_soul_by_ocr(
-                getattr(self, f'enable_switch_{label}_by_name'),
-                getattr(self, f'{label}_group_team_name'),
-                label.upper(),
-            )
+        validate_action_soul_settings(self, SOUL_ACTIONS)
         return self
+
 
 
 class ActivityShikigami(ConfigBase):
     settings_forms: ClassVar[dict] = {'general_config': [
         {'type': 'selection', 'field': 'task_sequence'},
         {'type': 'selection', 'field': 'climb_task_sequence'},
+        {'type': 'selection', 'field': 'exploration_task_sequence'},
         {'type': 'mode', 'label': '大富翁', 'children': [{'type': 'field', 'field': 'throw_limit', 'label': '投掷次数'}]},
         {'type': 'mode', 'label': '爬塔', 'children': [
             {'type': 'row', 'children': [{'type': 'field', 'field': 'ap_limit', 'label': '体力'}, {'type': 'field', 'field': 'ap100_limit', 'label': '百体'}]},
@@ -362,6 +383,7 @@ class ActivityShikigami(ConfigBase):
                 {'type': 'csv', 'field': 'pass_limit', 'index': 0, 'length': 2, 'separator': ',', 'label': '简单'},
                 {'type': 'csv', 'field': 'pass_limit', 'index': 1, 'length': 2, 'separator': ',', 'label': '困难'}]}]},
         {'type': 'mode', 'label': '伪神', 'children': [{'type': 'field', 'field': 'fakegod_limit', 'label': '行动次数'}]},
+        {'type': 'mode', 'label': '走格子', 'children': [{'type': 'field', 'field': 'gridwalk_limit', 'label': '战斗次数'}]},
         {'type': 'mode', 'label': '首领', 'children': [{'type': 'field', 'field': 'boss_limit', 'label': '挑战次数'}]},
         {'type': 'remaining', 'columns': 2},
     ]}
@@ -370,17 +392,20 @@ class ActivityShikigami(ConfigBase):
         settings_section('scheduler', '任务调度', groups=[{'name': 'scheduler'}]),
         settings_section('general_config', '通用设置', groups=[{'name': 'general_config'}]),
         settings_section('switch_soul_config', '切换御魂', variants=[
-            {'id': key, 'label': label, 'groups': [{'name': 'switch_soul_config', 'fields': [
-                f'enable_switch_{key}', f'{key}_group_team', f'enable_switch_{key}_by_name', f'{key}_group_team_name']} ]}
+            {'id': key, 'label': label, 'groups': [{'name': 'switch_soul_config',
+                'fields': [f'enable_switch_{key}', f'{key}_group_team'],
+                'labels': {f'enable_switch_{key}': '启用该功能', f'{key}_group_team': '御魂装配分组设置'}}]}
             for key, label in (('rich_man', '大富翁'), ('exp_encounter', '遭遇战'), ('ap', '体力'),
-                               ('pass', '门票简单'), ('pass_hard', '门票困难'), ('ap100', '百体'), ('boss', '首领'), ('fakegod', '伪神'))]),
+                               ('pass', '门票简单'), ('pass_hard', '门票困难'), ('ap100', '百体'), ('boss', '首领'),
+                               ('fakegod', '伪神'), ('gridwalk', '走格子'))]),
         settings_section('battle_config', '战斗配置', variants=[
             {'id': key, 'label': label, 'groups': [{'name': f'{key}_battle_conf'}]}
-            for key, label in (('exp_encounter', '遭遇战'), ('rich_man', '大富翁'), ('ap', '体力'), ('pass', '门票简单'),
-                               ('pass_hard', '门票困难'), ('ap100', '百体'), ('boss', '首领'), ('fakegod', '伪神'))]),
+            for key, label in (('rich_man', '大富翁'), ('exp_encounter', '遭遇战'), ('ap', '体力'), ('pass', '门票简单'),
+                               ('pass_hard', '门票困难'), ('ap100', '百体'), ('boss', '首领'),
+                               ('fakegod', '伪神'), ('gridwalk', '走格子'))]),
     ]
 
-    # OASX 按字段顺序排版：任务调度、通用设置、切换御魂、六种战斗配置。
+    # OASX 按字段顺序排版：任务调度、通用设置、切换御魂、各模式战斗配置。
     scheduler: Scheduler = Field(default_factory=Scheduler)
     general_config: GeneralConfig = Field(default_factory=GeneralConfig)
     switch_soul_config: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
@@ -392,6 +417,7 @@ class ActivityShikigami(ConfigBase):
     boss_battle_conf: GeneralBattleConfig = Field(default_factory=GeneralBattleConfig)
     ap100_battle_conf: GeneralBattleConfig = Field(default_factory=GeneralBattleConfig)
     fakegod_battle_conf: GeneralBattleConfig = Field(default_factory=GeneralBattleConfig)
+    gridwalk_battle_conf: GeneralBattleConfig = Field(default_factory=GeneralBattleConfig)
     exp_encounter_battle_conf: GeneralBattleConfig = Field(default_factory=GeneralBattleConfig)
 
     @model_validator(mode='before')
@@ -428,11 +454,6 @@ class ActivityShikigami(ConfigBase):
                     if key in old_climb:
                         general[key] = old_climb[key]
                 general['task_sequence'] = '爬塔'
-                branches = [part.strip() for part in old_climb.get('run_sequence', 'pass,ap,ap100,boss').split(',')]
-                branch_names = {'pass': '简单', 'ap': '体力', 'ap100': '百体'}
-                general['climb_task_sequence'] = [branch_names[name] for name in branches if name in branch_names]
-                if 'boss' in branches:
-                    general['task_sequence'] = '爬塔,首领'
 
             if isinstance(old_rich_man, dict):
                 run = old_rich_man.get('run_config', old_rich_man.get('general_climb', {}))
@@ -457,8 +478,6 @@ class ActivityShikigami(ConfigBase):
                 enabled_sequence.append('大富翁')
             if isinstance(old_climb, dict):
                 enabled_sequence.append('爬塔')
-                if 'boss' in old_climb.get('run_sequence', 'pass,ap,ap100,boss').split(','):
-                    enabled_sequence.append('首领')
             if isinstance(old_fakegod, dict) and old_fakegod.get('scheduler', {}).get('enable'):
                 enabled_sequence.append('伪神降临')
             if enabled_sequence:
@@ -495,6 +514,9 @@ class ActivityShikigami(ConfigBase):
             if old_key in soul:
                 soul.setdefault(new_key, soul[old_key])
         data.setdefault('pass_hard_battle_conf', deepcopy(data.get('pass_battle_conf', {})))
+        soul.setdefault('enable_switch_gridwalk', soul.get('enable_switch_pass', False))
+        soul.setdefault('gridwalk_group_team', soul.get('pass_group_team', '-1,-1'))
+        data.setdefault('gridwalk_battle_conf', deepcopy(data.get('pass_battle_conf', {})))
         data['switch_soul_config'] = soul
 
         if isinstance(old_rich_man, dict):

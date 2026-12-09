@@ -1,0 +1,82 @@
+[
+  {
+    "itemName": "gridwalk_to_records",
+    "imageName": "gridwalk_gridwalk_to_records.png",
+    "roiFront": "955,582,39,39",
+    "roiBack": "926,545,100,100",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "跳格子主页面前往式神录按钮"
+  },
+  {
+    "itemName": "gw_battle_to_records",
+    "imageName": "gridwalk_gw_battle_to_records.png",
+    "roiFront": "1006,532,39,39",
+    "roiBack": "973,506,100,100",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "战斗事件进入式神录"
+  },
+  {
+    "itemName": "gw_battle_fire",
+    "imageName": "gridwalk_gw_battle_fire.png",
+    "roiFront": "1121,550,83,44",
+    "roiBack": "1107,520,110,115",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "开始挑战"
+  },
+  {
+    "itemName": "gw_to_next_floor",
+    "imageName": "gridwalk_gw_to_next_floor.png",
+    "roiFront": "433,270,409,198",
+    "roiBack": "402,220,470,270",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "前往下一层"
+  },
+  {
+    "itemName": "unlock_battle",
+    "imageName": "gridwalk_unlock_battle.png",
+    "roiFront": "884,609,30,30",
+    "roiBack": "844,568,100,100",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "战斗已解锁"
+  },
+  {
+    "itemName": "lock_battle",
+    "imageName": "gridwalk_lock_battle.png",
+    "roiFront": "884,609,30,30",
+    "roiBack": "844,568,100,100",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "战斗已锁定"
+  },
+  {
+    "itemName": "gw_unlock",
+    "imageName": "gridwalk_unlock.png",
+    "roiFront": "828,650,30,30",
+    "roiBack": "790,619,100,100",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "已解锁"
+  },
+  {
+    "itemName": "lock",
+    "imageName": "gridwalk_lock.png",
+    "roiFront": "828,650,30,30",
+    "roiBack": "790,619,100,100",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "已锁定"
+  }
+]

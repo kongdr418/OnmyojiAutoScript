@@ -22,12 +22,12 @@
   {
     "itemName": "to_battle_ap",
     "imageName": "climb_to_battle_ap.png",
-    "roiFront": "213,251,112,33",
-    "roiBack": "168,206,193,125",
+    "roiFront": "205,397,42,141",
+    "roiBack": "168,366,126,198",
     "method": "Template matching",
     "threshold": 0.8,
     "profile": "High",
-    "description": ""
+    "description": "前往体力战斗页面"
   },
   {
     "itemName": "to_battle_ap100",

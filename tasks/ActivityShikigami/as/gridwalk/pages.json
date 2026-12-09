@@ -1,0 +1,12 @@
+[
+  {
+    "itemName": "act_to_gridwalk_main",
+    "imageName": "gridwalk_act_to_gridwalk_main.png",
+    "roiFront": "255,199,42,142",
+    "roiBack": "229,147,107,252",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "前往跳格子的主页面"
+  }
+]

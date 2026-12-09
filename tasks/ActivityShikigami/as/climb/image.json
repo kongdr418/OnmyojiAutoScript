@@ -2,7 +2,7 @@
   {
     "itemName": "unlock",
     "imageName": "as_unlock.png",
-    "roiFront": "898,656,24,23",
+    "roiFront": "892,657,24,23",
     "roiBack": "752,625,313,92",
     "method": "Template matching",
     "threshold": 0.7,
@@ -12,7 +12,7 @@
   {
     "itemName": "ap_unlock",
     "imageName": "as_ap_unlock.png",
-    "roiFront": "801,651,31,30",
+    "roiFront": "795,651,31,30",
     "roiBack": "758,628,313,92",
     "method": "Template matching",
     "threshold": 0.8,
@@ -42,7 +42,7 @@
   {
     "itemName": "fight_penta_disuse",
     "imageName": "climb_fight_penta_disuse.png",
-    "roiFront": "872,651,31,30",
+    "roiFront": "868,653,31,30",
     "roiBack": "746,629,330,86",
     "method": "Template matching",
     "threshold": 0.8,
@@ -102,7 +102,7 @@
   {
     "itemName": "climb_mode_ap",
     "imageName": "as_climb_mode_ap.png",
-    "roiFront": "1092,664,140,29",
+    "roiFront": "1087,542,140,29",
     "roiBack": "1071,495,186,218",
     "method": "Template matching",
     "threshold": 0.8,

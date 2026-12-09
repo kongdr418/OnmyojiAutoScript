@@ -58,14 +58,15 @@ class BaseAct(GameUi, GeneralBattle, SwitchSoul, BaseActivity, ActivityShikigami
         return 'ActivityShikigami'
 
     def before_run(self):
-        battle_result = self.navigator.resolve_page(pages.page_battle_result)
-        battle_result.recognizer = pages.any_of(
+        self.C_SAFE_RANDOM_CLICK_AREA_ACT.reset_click_focuses()
+        pages.page_battle_result = self.navigator.resolve_page(pages.page_battle_result)
+        pages.page_battle_result.recognizer = pages.any_of(
             pages.all_of(
                 lambda task: not task.current_action_type.startswith('exp_')
                 or not task.appear(task.I_EVENT_FIGHT),
                 self.I_UI_BACK_RED,
             ),
-            battle_result.recognizer,
+            pages.page_battle_result.recognizer,
         )
 
     def _exit_matcher(self):
@@ -85,8 +86,16 @@ class BaseAct(GameUi, GeneralBattle, SwitchSoul, BaseActivity, ActivityShikigami
             action_type = 'pass_hard'
         return getattr(self.conf, f'{action_type}_battle_conf')
 
+    def _sync_activity_team_lock(self, action_type: str, unlock_rule: RuleImage, page_check: RuleImage):
+        self.ui_click_until_appear(
+            unlock_rule,
+            page_check=page_check,
+            expected_present=not self.battle_config(action_type).lock_team_enable,
+            interval=1.5,
+        )
+
     def _battle_settlement_click(self):
-        return settlement_random_click()
+        return settlement_random_click(self.C_SAFE_RANDOM_CLICK_AREA_ACT)
 
     def action_limit(self, action_type: str) -> int:
         return self.conf.general_config.limit_for(action_type)
@@ -137,20 +146,14 @@ class BaseAct(GameUi, GeneralBattle, SwitchSoul, BaseActivity, ActivityShikigami
         if self.switched_soul[action_type]:
             return
         conf = self.conf.switch_soul_config
-        enable_number = getattr(conf, f'enable_switch_{action_type}')
-        enable_name = getattr(conf, f'enable_switch_{action_type}_by_name')
         self.switched_soul[action_type] = True
-        if not enable_number and not enable_name:
+        if not getattr(conf, f'enable_switch_{action_type}'):
             return
 
         conf.validate_switch_soul()
         logger.hr(f'Start switch soul: {action_type}', 2)
         self.ui_click(enter_button, stop=self.I_CHECK_RECORDS, interval=1)
-        if enable_name:
-            group, team = getattr(conf, f'{action_type}_group_team_name').split(',', 1)
-            self.run_switch_soul_by_name(group.strip(), team.strip())
-        elif enable_number:
-            self.run_switch_soul(getattr(conf, f'{action_type}_group_team'))
+        self.run_switch_soul(getattr(conf, f'{action_type}_group_team'))
 
         if exit_records:
             self.exit_shikigami_records()
@@ -162,20 +165,14 @@ class BaseAct(GameUi, GeneralBattle, SwitchSoul, BaseActivity, ActivityShikigami
         if self.switched_soul[action_type]:
             return
         conf = self.conf.switch_soul_config
-        enable_number = getattr(conf, f'enable_switch_{action_type}')
-        enable_name = getattr(conf, f'enable_switch_{action_type}_by_name')
         self.switched_soul[action_type] = True
-        if not enable_number and not enable_name:
+        if not getattr(conf, f'enable_switch_{action_type}'):
             return
 
         conf.validate_switch_soul()
         logger.hr(f'Start switch soul via navigator: {action_type}', 2)
         self.goto_page(pages.page_shikigami_records)
-        if enable_name:
-            group, team = getattr(conf, f'{action_type}_group_team_name').split(',', 1)
-            self.run_switch_soul_by_name(group.strip(), team.strip())
-        elif enable_number:
-            self.run_switch_soul(getattr(conf, f'{action_type}_group_team'))
+        self.run_switch_soul(getattr(conf, f'{action_type}_group_team'))
 
         self.exit_shikigami_records()
 

@@ -1,0 +1,11 @@
+[
+  {
+    "itemName": "pass_ticket",
+    "roiFront": "1119,14,98,35",
+    "roiBack": "1119,14,98,35",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "门票数量"
+  }
+]

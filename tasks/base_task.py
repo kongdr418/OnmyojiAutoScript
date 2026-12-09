@@ -2,7 +2,7 @@
 # @author runhey
 # github https://github.com/runhey
 
-from time import sleep, time
+from time import monotonic, sleep, time
 
 import random
 from datetime import datetime, time as clock_time, timedelta
@@ -18,7 +18,7 @@ from module.base.timer import Timer
 from module.config.config import Config
 from module.device.device import Device
 from module.atom.frame import RuleFrame, FrameResult
-from module.exception import ScriptError
+from module.exception import GameStuckError, ScriptError
 from module.image.rpc import get_image_client
 from module.logger import logger
 from module.ocr.base_ocr import OcrMode

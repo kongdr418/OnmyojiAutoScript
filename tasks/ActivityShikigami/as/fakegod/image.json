@@ -10,36 +10,6 @@
     "description": "阵容未锁定"
   },
   {
-    "itemName": "fg_climb_mode_ap",
-    "imageName": "as_climb_mode_ap.png",
-    "profile": "High",
-    "roiFront": "1093,542,22,25",
-    "roiBack": "1055,495,202,219",
-    "method": "Template matching",
-    "threshold": 0.8,
-    "description": "体力爬塔标志"
-  },
-  {
-    "itemName": "fg_climb_mode_ap100",
-    "imageName": "as_climb_mode_ap100.png",
-    "profile": "High",
-    "roiFront": "1186,665,22,25",
-    "roiBack": "1055,495,202,219",
-    "method": "Template matching",
-    "threshold": 0.8,
-    "description": "百体爬塔标志"
-  },
-  {
-    "itemName": "fg_ap_unlock",
-    "imageName": "as_ap_unlock.png",
-    "profile": "High",
-    "roiFront": "779,648,31,30",
-    "roiBack": "686,610,313,92",
-    "method": "Template matching",
-    "threshold": 0.8,
-    "description": "体力阵容未锁定"
-  },
-  {
     "itemName": "fg_act_fire",
     "imageName": "as_act_fire.png",
     "roiFront": "1139,599,84,45",
@@ -58,16 +28,6 @@
     "threshold": 0.8,
     "profile": "High",
     "description": "门票爬塔标志"
-  },
-  {
-    "itemName": "fg_as_locate",
-    "imageName": "as_as_locate.png",
-    "profile": "High",
-    "roiFront": "1212,394,34,36",
-    "roiBack": "1146,253,134,217",
-    "method": "Template matching",
-    "threshold": 0.8,
-    "description": "地图定位按钮"
   },
   {
     "itemName": "fg_battle_main_to_records",

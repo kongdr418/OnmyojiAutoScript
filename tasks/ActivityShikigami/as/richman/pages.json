@@ -1,12 +1,12 @@
 [
   {
-    "itemName": "rm_to_battle_main",
-    "imageName": "as_to_battle_main.png",
-    "profile": "High",
-    "roiFront": "1064,178,39,139",
-    "roiBack": "991,88,155,370",
+    "itemName": "rm_act_to_gridwalk_main",
+    "imageName": "richman_act_to_gridwalk_main.png",
+    "roiFront": "257,199,39,139",
+    "roiBack": "222,95,155,370",
     "method": "Template matching",
     "threshold": 0.8,
-    "description": "进入主要的战斗界面"
+    "profile": "High",
+    "description": "进入跳格子的主界面"
   }
 ]

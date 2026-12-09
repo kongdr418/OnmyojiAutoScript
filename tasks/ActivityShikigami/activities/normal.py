@@ -1,5 +1,4 @@
-from tasks.ActivityShikigami.assets import ActivityShikigamiAssets
-from tasks.GameUi.assets import GameUiAssets
+from tasks.ActivityShikigami.assets import ActivityShikigamiAssets as GameUiAssets
 """当期爬塔独有页面与执行逻辑。"""
 
 from datetime import datetime
@@ -114,7 +113,7 @@ class NormalClimbAct:
                     )
                     # 困难门票不足时关闭提示，仅结束困难分支，随后可执行简单模式。
                     self.screenshot()
-                    if self.appear_then_click(ActivityShikigamiAssets.I_ACTIVITY_GENERAL_CLOSE_RED, interval=0):
+                    if self.appear_then_click(GameUiAssets.I_ACTIVITY_GENERAL_CLOSE_RED, interval=0):
                         self.device.click_record_clear()
                     return
                 continue
@@ -424,7 +423,7 @@ class NormalClimbAct:
             if click_times >= max_times:
                 logger.warning(f'{action_type} cannot enter battle, click reach max times')
                 raise ActivityResourceNotEnough
-            if self.appear(ActivityShikigamiAssets.I_ACTIVITY_GENERAL_CLOSE_RED, interval=1):
+            if self.appear(GameUiAssets.I_ACTIVITY_GENERAL_CLOSE_RED, interval=1):
                 pages.handle_activity_close(self)
                 logger.warning(f'{action_type} cannot enter battle, resource dialog appeared')
                 raise ActivityResourceNotEnough
@@ -437,17 +436,13 @@ class NormalClimbAct:
                 logger.info(f'Try click fire, remain times[{max_times - click_times}]')
 
     def _sync_climb_team_lock(self, action_type: str):
-        enable = self.battle_config(action_type).lock_team_enable
         unlock_rule = {
             'ap': self.I_AP_UNLOCK,
             'ap100': self.I_AP100_UNLOCK,
             'pass': self.I_UNLOCK,
             'boss': self.I_UNLOCK,
         }[action_type]
-        self.ui_click_until_appear(unlock_rule,
-            page_check=self._climb_fire_rule(action_type),
-            expected_present=not (enable),
-            interval=1.5)
+        self._sync_activity_team_lock(action_type, unlock_rule, self._climb_fire_rule(action_type))
 
     def _climb_resource_available(self, action_type: str) -> bool:
         logger.hr(f'Check {action_type} resource')

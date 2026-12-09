@@ -162,6 +162,11 @@ PAGE_ACT_GENERAL_1.connect(page_climb_pass, ActivityShikigamiAssets.I_GENERAL_1_
                           key='general_1->climb_pass')
 
 
+# 走格子主页面（牌中幻境）。
+page_gridwalk = Page(ActivityShikigamiAssets.I_PAGE_CHECK_GRIDWALK, key='page_gridwalk', name='page_gridwalk', category='activity_shikigami')
+page_act.connect(page_gridwalk, ActivityShikigamiAssets.I_ACT_TO_GRIDWALK_MAIN, key='activity->gridwalk')
+page_gridwalk.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='gridwalk->activity')
+
 # 大富翁棋盘。
 page_rich_man = Page(ActivityShikigamiAssets.I_PAGE_CHECK_RICHMAN, key='page_rich_man', name='page_rich_man', category='activity_shikigami')
 page_rich_man.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='rich_man->activity')
@@ -174,7 +179,7 @@ page_fakegod_action.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='fa
 # 每次到达活动子页面先清理同类红叉；失败恢复也复用同一资源。
 for _activity_page in (page_activity_exploration, page_climb_main, page_climb_ap,
                        page_climb_pass, page_climb_ap100, page_climb_boss,
-                       page_rich_man, page_fakegod_action):
+                       page_gridwalk, page_rich_man, page_fakegod_action):
     _activity_page.add_enter_success_hooks(handle_activity_close)
     if handle_activity_close not in _activity_page.on_enter_failure:
         _activity_page.add_enter_failure_hooks(handle_activity_close)
