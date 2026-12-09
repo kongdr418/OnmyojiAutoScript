@@ -60,8 +60,14 @@ def _has_assist(image, assist_name: str):
     return any(assist_name in result.ocr_text for result in FIRST_SLOT_NAME.detect_and_ocr(image))
 
 
+def _save_debug_screenshot(device, genre: str) -> None:
+    saver = getattr(device, 'save_screenshot', None)
+    if callable(saver):
+        saver(genre=genre, interval=0)
+
+
 def _stop_assist(task, message):
-    task.device.save_screenshot(genre='daily_evo_assist', interval=0)
+    _save_debug_screenshot(task.device, 'daily_evo_assist')
     logger.error('协战识别失败现场已保存到 log/screenshots；姓名区域(195,130,195,85)，次数区域(250,625,830,40)')
     raise RequestHumanTakeover(message)
 

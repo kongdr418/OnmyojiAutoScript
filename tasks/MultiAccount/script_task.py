@@ -53,10 +53,16 @@ def _attempts_done(progress, account_key):
     return progress.awakening_attempts.get(account_key, progress.awakening_counts.get(account_key, 0))
 
 
+def _save_debug_screenshot(device, genre: str) -> None:
+    saver = getattr(device, 'save_screenshot', None)
+    if callable(saver):
+        saver(genre=genre, interval=0)
+
+
 class DailyAccountSwitch(SwitchAccount):
     def run_general_battle(self, *args, **kwargs):
         # 切号前无法证明遗留战斗属于哪个账号，不允许通用恢复自动准备或补记胜场。
-        self.device.save_screenshot(genre='daily_evo_recovery', interval=0)
+        _save_debug_screenshot(self.device, 'daily_evo_recovery')
         raise RequestHumanTakeover('多账号切号时发现遗留战斗或备战，角色未确认；已保存现场，请人工处理后重启')
 
 
@@ -126,7 +132,7 @@ class DailyEvoZoneTask(EvoZoneTask):
                 self.config.save()
                 logger.info(f'{reason}，已退出备战并完成本日觉醒')
                 raise TaskEnd('EvoZone')
-        self.device.save_screenshot(genre='daily_evo_exhausted_exit', interval=0)
+        _save_debug_screenshot(self.device, 'daily_evo_exhausted_exit')
         raise RequestHumanTakeover(f'{reason}，但未确认退出备战，请人工处理')
 
     def _account(self):
@@ -154,7 +160,7 @@ class DailyEvoZoneTask(EvoZoneTask):
 
     def _handle_result(self, context, config):
         if not getattr(self, '_defeat_saved', False) and self.appear(self.I_FALSE, threshold=0.8):
-            self.device.save_screenshot(genre='daily_evo_defeat', interval=0)
+            _save_debug_screenshot(self.device, 'daily_evo_defeat')
             self._defeat_saved = True
             logger.warning('觉醒战败画面已保存到 log/screenshots，按剩余挑战次数继续')
         return super()._handle_result(context, config)

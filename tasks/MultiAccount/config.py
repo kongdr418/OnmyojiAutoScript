@@ -1,5 +1,6 @@
 # This Python file uses the following encoding: utf-8
 
+import sys
 from typing import Any, Dict
 from enum import Enum
 
@@ -106,20 +107,30 @@ class MultiAccount(ConfigBase):
 
         while len(accounts) < account_count:
             accounts.append(MultiAccountInfo(**migrate({})))
+        if 'android_oas' in sys.modules and isinstance(value.get('multi_account_config'), dict):
+            value['multi_account_config'] = dict(value['multi_account_config'])
+            value['multi_account_config']['account_count'] = max(1, len(accounts))
         value['account_list'] = accounts
         return value
 
     @model_serializer(mode='plain')
     def serializer_model(self, info: SerializationInfo) -> Dict[str, Any]:
         context = info.context
+        is_android = 'android_oas' in sys.modules
         data = {}
         for key, item in self.__dict__.items():
             if key == 'account_list':
-                for index, account in enumerate(item, start=1):
-                    data[f'account_list_{index}'] = account.model_dump(context=context)
+                if is_android:
+                    data['account_list'] = [
+                        account.model_dump(mode=info.mode, context=context)
+                        for account in item
+                    ]
+                else:
+                    for index, account in enumerate(item, start=1):
+                        data[f'account_list_{index}'] = account.model_dump(mode=info.mode, context=context)
             else:
                 try:
-                    data[key] = item.model_dump(context=context)
+                    data[key] = item.model_dump(mode=info.mode, context=context)
                 except AttributeError:
                     data[key] = item
         return data
