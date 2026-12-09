@@ -64,6 +64,26 @@ EXTRA_DAMAGE_HERO_NAMES = frozenset({
     '百羽凤凰火', '大天狗·高天铁羽', '大天狗高天铁羽', '石长姬', '咲耶', '笼梦祸津神',
 })
 SHIRANUI_HERO_ID = 330  # 不知火
+# Gen 2.1 Deep-overrated trap heroes (Deep top-80 vs v5/real ~35% WR)
+DEEP_OVERRATED_TRAP_IDS = frozenset({
+    367,  # 绘世花鸟卷
+    316,  # 白藏主
+})
+KAORU_HERO_ID = 298  # 薰
+# Lock-HP / undying-mechanic heroes that conflict with 薰's 鸮之守护
+KAORU_LOCK_HP_CONFLICT_IDS = frozenset({
+    376,  # 铃彦姬 (SSR)
+    392,  # 季
+    607,  # 百羽凤凰火 (SP凤凰火)
+})
+# Legacy OAS normalize_name() spelling variants -> official card_catalog hero_id
+HERO_NAME_ALIASES = {
+    '晨辉惠比寿': 566,  # 晨晖惠比寿
+    '奕': 303,          # 弈
+    '蜜桃芥子': 310,    # 蜜桃&芥子
+    '神乐定春': 500,    # 神乐&定春
+    '夏目猫老师': 576,  # 夏目&猫老师
+}
 # Normal-attack / co-op partners that actually benefit from 不知火's double normal attack
 SHIRANUI_NA_PARTNER_IDS = frozenset({
     218,  # 鸦天狗
@@ -103,6 +123,8 @@ def _summon_conflict_penalty(
     zero_fire_pen: float = 0.0,
     one_fire_pen: float = 0.0,
     shiranui_no_na_pen: float = 0.0,
+    trap_pen: float = 0.0,
+    kaoru_lock_hp_pen: float = 0.0,
     hero_names: list[str] | None = None,
     no_dps_pen: float = 0.25,
     single_dps_pen: float = 0.06,
@@ -124,6 +146,14 @@ def _summon_conflict_penalty(
         pen += one_fire_pen
     if shiranui_no_na_pen > 0.0 and SHIRANUI_HERO_ID in uniq and not (uniq & SHIRANUI_NA_PARTNER_IDS):
         pen += shiranui_no_na_pen
+    if trap_pen > 0.0:
+        n_trap = len(uniq & DEEP_OVERRATED_TRAP_IDS)
+        if n_trap > 0:
+            pen += trap_pen * n_trap
+    if kaoru_lock_hp_pen > 0.0 and KAORU_HERO_ID in uniq:
+        n_kaoru_conf = len(uniq & KAORU_LOCK_HP_CONFLICT_IDS)
+        if n_kaoru_conf > 0:
+            pen += kaoru_lock_hp_pen * n_kaoru_conf
     if hero_names is not None and (no_dps_pen > 0.0 or single_dps_pen > 0.0):
         n_dps = sum(1 for n in set(hero_names) if _is_damage_hero(n))
         if n_dps == 0:
@@ -153,9 +183,13 @@ def _load():
     draft_sess = ort.InferenceSession(
         str(DRAFT_ONNX_PATH), sess_options=sess_opts, providers=['CPUExecutionProvider']
     )
+    name_to_id_norm = {
+        _strip_hero_name(k): int(v) for k, v in catalog['name_to_id'].items()
+    }
     _BUNDLE = {
         'catalog': catalog,
         'name_to_id': catalog['name_to_id'],
+        'name_to_id_norm': name_to_id_norm,
         'suit_id_to_idx': {int(k): int(v) for k, v in catalog['suit_id_to_idx'].items()},
         'suit_name_to_id': {k: int(v) for k, v in catalog['suit_name_to_id'].items()},
         'heroes': catalog['heroes'],
@@ -176,11 +210,26 @@ def _load():
     return _BUNDLE
 
 
+def _strip_hero_name(name: str) -> str:
+    return (
+        name.replace('·', '')
+        .replace('・', '')
+        .replace('&', '')
+        .replace(' ', '')
+    )
+
+
 def _resolve_hero_id(bundle: dict, name: str) -> int | None:
     if not name:
         return None
     n2i = bundle['name_to_id']
-    return n2i.get(name) or n2i.get(name.replace('·', ''))
+    hid = n2i.get(name)
+    if hid is not None:
+        return hid
+    hid = HERO_NAME_ALIASES.get(name)
+    if hid is not None:
+        return hid
+    return bundle['name_to_id_norm'].get(_strip_hero_name(name))
 
 
 def _encode_card(bundle: dict, name: str, detail: dict | None = None) -> tuple[int, int, np.ndarray] | None:
@@ -383,6 +432,8 @@ def _score_lineups_floor(
                     zero_fire_pen=0.15,
                     one_fire_pen=0.04,
                     shiranui_no_na_pen=0.08,
+                    trap_pen=0.08,
+                    kaoru_lock_hp_pen=0.08,
                     hero_names=(teams_names[i] if teams_names is not None else None),
                     no_dps_pen=0.25,
                     single_dps_pen=0.06,
@@ -502,6 +553,13 @@ def recommend_pick(
             cand_hids.append(own_hids + mate_hids + [_resolve_hero_id(bundle, o_name)])
             cand_team_names.append(own_names + mate_names + [o_name])
         scores = _score_partial_hands(bundle, hands)
+        draft_pw = min(0.25, float(bundle.get('prior_weight', 0.0)))
+        if bundle.get('prior') is not None and draft_pw > 0.0:
+            wide_scores = np.array(
+                [_score_team_hierarchical(bundle, [h for h in hids if h is not None]) for hids in cand_hids],
+                dtype=np.float32,
+            )
+            scores = (1.0 - draft_pw) * scores + draft_pw * wide_scores
         penalties = np.array(
             [
                 _summon_conflict_penalty(
@@ -513,6 +571,8 @@ def recommend_pick(
                     zero_fire_pen=(0.10 if late_round else 0.0),
                     one_fire_pen=(0.03 if late_round else 0.0),
                     shiranui_no_na_pen=(0.05 if late_round else 0.0),
+                    trap_pen=0.0,
+                    kaoru_lock_hp_pen=0.0,
                     hero_names=(cand_team_names[i] if late_round else None),
                     no_dps_pen=(0.12 if late_round else 0.0),
                     single_dps_pen=0.0,
