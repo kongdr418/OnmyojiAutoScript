@@ -15,7 +15,7 @@ class ConfigManual:
         > Orochi > OrochiMoans > OrochiJudgement > Sougenbi > FallenSun > EternitySea > SixRealms > OtherWorldTwilight
         > ActivityShikigami > MartialTournament > WantedQuests
         > BondlingFairyland > EvoZone > GoryouRealm > HeroTest > FindJade
-        > CollectiveMissions > AutoStory > ExplorationFight > BorrowShikigami > CustomTask
+        > CollectiveMissions > AutoStory > ExplorationFight > BorrowShikigami > CustomTask > MultiAccount
         > Pets > TalismanPass > Delegation > Hyakkiyakou
         > Secret > WeeklyTrifles > MysteryShop > Duel > DraftDuel > Chess
         > TrueOrochi > RichMan
