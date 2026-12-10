@@ -289,6 +289,8 @@ class ActivityShikigamiAssets:
 	I_GW_BATTLE_FIRE = RuleImage(roi_front=(1121,550,83,44), roi_back=(1107,520,110,115), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_battle_fire.png")
 	# 前往下一层
 	I_GW_TO_NEXT_FLOOR = RuleImage(roi_front=(433,270,409,198), roi_back=(402,220,470,270), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_to_next_floor.png")
+	# 走格子确认弹窗确定按钮
+	I_GW_CONFIRM = RuleImage(roi_front=(665,408,180,68), roi_back=(547,368,340,140), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/gridwalk/gridwalk_gw_confirm.png")
 	# 战斗已解锁
 	I_UNLOCK_BATTLE = RuleImage(roi_front=(884,609,30,30), roi_back=(844,568,100,100), threshold=0.8, method="Template matching", file="./tasks/ActivityShikigami/as/gridwalk/gridwalk_unlock_battle.png")
 	# 战斗已锁定

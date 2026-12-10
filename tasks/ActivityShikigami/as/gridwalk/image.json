@@ -40,6 +40,16 @@
     "description": "前往下一层"
   },
   {
+    "itemName": "gw_confirm",
+    "imageName": "gridwalk_gw_confirm.png",
+    "roiFront": "665,408,180,68",
+    "roiBack": "547,368,340,140",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "走格子确认弹窗确定按钮"
+  },
+  {
     "itemName": "unlock_battle",
     "imageName": "gridwalk_unlock_battle.png",
     "roiFront": "884,609,30,30",

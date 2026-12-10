@@ -22,6 +22,7 @@ class GridWalkAct:
         battle_exit = pages.any_of(
             GameUiAssets.I_PAGE_CHECK_GRIDWALK,
             self.I_GW_BATTLE_FIRE,
+            self.I_GW_CONFIRM,
             self.I_UI_CONFIRM,
             self.I_UI_CONFIRM_SAMLL,
         )
@@ -63,11 +64,16 @@ class GridWalkAct:
             sleep(0.2)
 
     def _gridwalk_confirm_appear(self) -> bool:
-        return self.appear(self.I_UI_CONFIRM) or self.appear(self.I_UI_CONFIRM_SAMLL)
+        return (
+            self.appear(self.I_GW_CONFIRM)
+            or self.appear(self.I_UI_CONFIRM)
+            or self.appear(self.I_UI_CONFIRM_SAMLL)
+        )
 
     def _click_gridwalk_confirm(self) -> bool:
         return (
-            self.appear_then_click(self.I_UI_CONFIRM, interval=1)
+            self.appear_then_click(self.I_GW_CONFIRM, interval=1)
+            or self.appear_then_click(self.I_UI_CONFIRM, interval=1)
             or self.appear_then_click(self.I_UI_CONFIRM_SAMLL, interval=1)
         )
 
