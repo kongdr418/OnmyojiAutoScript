@@ -22,14 +22,19 @@ class AccountInfo(BaseModel):
     last_complete_time: DateTime = Field(default=DateTime.fromisoformat("2023-01-01 00:00:00"), description="last_complete_time_help")
 
     def is_account_alias(self, ocr_account):
-        tmp_account = AccountInfo.preprocessAccount(self.account)
-        if ocr_account == self.account or ocr_account.startswith(tmp_account):
+        if not ocr_account:
+            return False
+        ocr_norm = str(ocr_account).strip().lower()
+        account_norm = self.account.strip().lower()
+        tmp_account = AccountInfo.preprocessAccount(account_norm)
+        if account_norm and (ocr_norm == account_norm or (tmp_account and ocr_norm.startswith(tmp_account))):
             return True
         if not self.account_alias:
             return False
         _accountAliasList = self.account_alias.split('#')
         for alias in _accountAliasList:
-            if ocr_account.startswith(alias):
+            alias_norm = AccountInfo.preprocessAccount(alias.strip().lower())
+            if alias_norm and ocr_norm.startswith(alias_norm):
                 return True
         return False
 

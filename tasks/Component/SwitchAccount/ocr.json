@@ -55,11 +55,11 @@
   },
   {
     "itemName": "sa_check_select_svr",
-    "roiFront": "252,145,97,32",
-    "roiBack": "248,141,102,38",
-    "mode": "Single",
+    "roiFront": "215,138,150,46",
+    "roiBack": "215,138,150,46",
+    "mode": "Full",
     "method": "Default",
-    "keyword": "已有角色",
+    "keyword": "有角色",
     "description": "判断是否在 选择服务器 界面的文本特质"
   }
 ]

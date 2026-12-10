@@ -47,6 +47,7 @@ class MultiAccountTaskConfig(ConfigBase):
     account_count: int = Field(default=1, ge=1, title='账号数量')
     restore_main_account: bool = Field(default=True, title='完成后切回主账号', description='restore_main_account_help')
     daily_trifles: bool = Field(default=True, title='每日琐事')
+    experience_youkai: bool = Field(default=False, title='经验妖怪')
     evo_zone: bool = Field(default=True, title='觉醒副本')
     evo_assist_enable: bool = Field(default=False, title='启用觉醒协战识别', description='evo_assist_enable_help')
     evo_assist_name: str = Field(default='', title='觉醒协战式神名', description='evo_assist_name_help')
@@ -60,9 +61,10 @@ class MultiAccountTaskConfig(ConfigBase):
     daily_trifles_done: dict[str, list[str]] = Field(default_factory=dict, json_schema_extra={'default': {}})
     active_task_key: str = Field(default='')
     evo_original_settings: dict[str, Any] = Field(default_factory=dict, json_schema_extra={'default': {}})
+    original_costume_config: dict[str, str] = Field(default_factory=dict, json_schema_extra={'default': {}})
 
     hide_fields = dynamic_hide('progress_date', 'completed_tasks', 'awakening_counts', 'awakening_attempts', 'awakening_quota_exhausted',
-                               'daily_trifles_done', 'active_task_key', 'evo_original_settings')
+                               'daily_trifles_done', 'active_task_key', 'evo_original_settings', 'original_costume_config')
 
 
 class MultiAccount(ConfigBase):

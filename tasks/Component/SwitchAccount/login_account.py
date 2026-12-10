@@ -28,47 +28,40 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         self.O_SA_LOGIN_FORM_SVR_NAME.keyword = svrName
         if self.ocr_appear(self.O_SA_LOGIN_FORM_SVR_NAME):
             return True
-        self.ui_click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, self.I_SA_CHECK_SELECT_SVR_1, 1.5)
-        # 展开底部角色列表,显示角色所属服务器
-        self.screenshot()
-        if self.appear(self.I_SA_CHECK_SELECT_SVR_1) and (not self.appear(self.I_SA_CHECK_SELECT_SVR_2)):
-            self.click(self.O_SA_SELECT_SVR_CHARACTER_LIST)
+        self.ui_click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, self.O_SA_CHECK_SELECT_SVR, 1.5)
 
-        self.O_SA_SELECT_SVR_SVR_LIST.keyword = svrName
-        found = False
-        lastSvrList: tuple = ()
+        thresh = 0.5
+        lastSvrList: list[str] = []
         while 1:
             self.screenshot()
-            self.device.image = threshold_bgr_to_inverted_rgb(self.device.image, threshold=100)
-
-            ocrRes = self.O_SA_SELECT_SVR_SVR_LIST.detect_and_ocr(self.device.image)
-            # 受限于图像识别文字准确率,此处对识别结果与实际服务器名字 进行检查 字重合度大于阈值 就认为查找成功
-            thresh = 0.5
+            ocrRes = self.O_SA_SELECT_SVR_CHARACTER_LIST.detect_and_ocr(self.device.image)
             ocrSvrList = [res.ocr_text for res in ocrRes]
             for index, ocrSvrName in enumerate(ocrSvrList):
-                if len(ocrSvrName) < 3:
-                    break
+                if len(ocrSvrName) < 2:
+                    continue
                 tmp = set(svrName).intersection(set(ocrSvrName))
-                if len(tmp) > max(len(svrName), len(ocrSvrName)) * thresh:
+                if len(tmp) >= 2 and len(tmp) > max(len(svrName), len(ocrSvrName)) * thresh:
                     logger.info("found svr %s which is similar with %s", ocrSvrName, svrName)
-                    found = True
-                    # 确定点击位置
+                    from copy import deepcopy
                     box = ocrRes[index].box
-                    self.O_SA_SELECT_SVR_SVR_LIST.area = [self.O_SA_SELECT_SVR_SVR_LIST.roi[0] + box[0][0],
-                                                          self.O_SA_SELECT_SVR_SVR_LIST.roi[1] + box[0][1],
-                                                          box[1][0] - box[0][0],
-                                                          box[2][1] - box[1][1]]
-                    # 跳出此层for循环
-                    break
-            # 两次OCR结果相等表示滑动到最右侧
-            if found or lastSvrList == ocrSvrList:
+                    roi = self.O_SA_SELECT_SVR_CHARACTER_LIST.roi
+                    tmpClick = RuleClick(
+                        roi_back=deepcopy(roi),
+                        roi_front=[
+                            roi[0] + box[0][0],
+                            roi[1] + box[0][1],
+                            box[1][0] - box[0][0],
+                            box[2][1] - box[1][1],
+                        ],
+                        name="sa_select_svr_card",
+                    )
+                    self.ui_click_until_disappear(tmpClick, stop=self.O_SA_CHECK_SELECT_SVR, interval=2)
+                    return True
+            if lastSvrList == ocrSvrList:
                 break
             lastSvrList = ocrSvrList
-            self.swipe(self.S_SA_SVR_SWIPE_LEFT)
-            time.sleep(3.5)
-        if found:
-            self.click(self.O_SA_SELECT_SVR_SVR_LIST, interval=1.5)
-            return True
+            self.swipe(self.S_SA_ACCOUNT_LIST_UP)
+            time.sleep(1.5)
         # 没找到 点击空白区域关闭选择服务器界面
         self.click(self.C_SA_LOGIN_FORM_CANCEL_SVR_SELECT)
         return False
@@ -150,6 +143,17 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
                 continue
         return
 
+    def _drag_account_list(self, reverse: bool = False):
+        """慢速拖动账号列表，避免 minitouch 快速 swipe 触发惯性甩过中间账号。"""
+        x1, y1, x2, y2 = self.S_SA_ACCOUNT_LIST_UP.coord()
+        if reverse:
+            x1, y1, x2, y2 = x2, y2, x1, y1
+        method = getattr(getattr(getattr(self.config, 'script', None), 'device', None), 'control_method', None)
+        if method == 'minitouch' and hasattr(self.device, 'drag_minitouch'):
+            self.device.drag_minitouch((x1, y1), (x2, y2), point_random=(-5, -5, 5, 5))
+        else:
+            self.device.swipe(p1=(x1, y1), p2=(x2, y2), duration=0.6, control_name=self.S_SA_ACCOUNT_LIST_UP.name)
+
     def selectAccount(self, accountInfo: AccountInfo):
         logger.info("start selectAccount")
         self.O_SA_ACCOUNT_ACCOUNT_LIST.keyword = accountInfo.account
@@ -159,7 +163,8 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
             while 1:
                 self.screenshot()
                 if self.appear(self.I_SA_ACCOUNT_DROP_DOWN_CLOSED):
-                    if self.ocr_appear(self.O_SA_ACCOUNT_ACCOUNT_SELECTED):
+                    selected_ocr = self.O_SA_ACCOUNT_ACCOUNT_SELECTED.ocr_single(self.device.image)
+                    if accountInfo.is_account_alias(selected_ocr):
                         return True
                     self.ui_click_until_disappear(self.I_SA_ACCOUNT_DROP_DOWN_CLOSED,
                                                   interval=1.5)
@@ -172,8 +177,6 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
                 for index, ocr_account in enumerate([ocrResItem.ocr_text for ocrResItem in ocrRes]):
                     if not accountInfo.is_account_alias(ocr_account):
                         continue
-                    # if accountInfo.account in [ocrResItem.ocr_text for ocrResItem in ocrRes]:
-                    #     index = [ocrResItem.ocr_text for ocrResItem in ocrRes].index(accountInfo.account)
                     ocrResBoxList = [ocrResItem.box for ocrResItem in ocrRes]
                     self.O_SA_ACCOUNT_ACCOUNT_LIST.area = [
                         self.O_SA_ACCOUNT_ACCOUNT_LIST.roi[0] + ocrResBoxList[index][0][
@@ -190,8 +193,13 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
                 # 未找到该账号
                 if self.appear(self.I_SA_ACCOUNT_DROP_DOWN_ADD_ACCOUNT):
                     break
-                self.swipe(self.S_SA_ACCOUNT_LIST_UP, 1.5)
+                self._drag_account_list(reverse=False)
                 time.sleep(0.5)
+            # 若本轮到底仍未找到，先向上拖回列表顶部再重试下一轮
+            if i < 2:
+                for _ in range(5):
+                    self._drag_account_list(reverse=True)
+                    time.sleep(0.3)
         logger.info("account [ %s ] not found ", accountInfo.account)
         return False
 
@@ -256,7 +264,8 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
                     logger.error("param account is None,cannot switch account")
                     return False
                 # 当前选择账号不是account
-                if not self.ocr_appear(self.O_SA_ACCOUNT_ACCOUNT_SELECTED):
+                selected_ocr = self.O_SA_ACCOUNT_ACCOUNT_SELECTED.ocr_single(self.device.image)
+                if not accountInfo.is_account_alias(selected_ocr):
                     # 没有找到account
                     if not self.selectAccount(accountInfo):
                         self.ui_click_until_disappear(self.C_SA_LOGIN_FORM_ACCOUNT_CLOSE_BTN,
