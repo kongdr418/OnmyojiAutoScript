@@ -69,12 +69,18 @@ class ScriptProcess(ScriptWSManager):
         await self.broadcast_state({"state": self.state})
         if self._process is None:
             logger.warning(f'Script {self.config_name} process is removed')
+            from module.plugin_loader import notify_plugins_script_stop
+            notify_plugins_script_stop(self.config_name)
             return
         if not self._process.is_alive():
             logger.warning(f'Script {self.config_name} is not running')
+            from module.plugin_loader import notify_plugins_script_stop
+            notify_plugins_script_stop(self.config_name)
             return
         self._process.terminate()
         self._process = None
+        from module.plugin_loader import notify_plugins_script_stop
+        notify_plugins_script_stop(self.config_name)
 
     async def coroutine_broadcast_state(self):
         try:

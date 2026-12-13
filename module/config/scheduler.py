@@ -14,9 +14,21 @@ from module.logger import logger
 from tasks.Script.config_optimization import ScheduleRule
 
 
+def _build_scheduler_priority() -> str:
+    from module.plugin_loader import get_plugin_menus
+    extra: list[str] = []
+    for items in get_plugin_menus().values():
+        for name in items:
+            if name not in extra:
+                extra.append(name)
+    if not extra:
+        return ConfigManual.SCHEDULER_PRIORITY
+    return f"{ConfigManual.SCHEDULER_PRIORITY.rstrip()} > {' > '.join(extra)}"
+
+
 class TaskScheduler:
     filter = Filter(regex=r"(.*)", attr=["command"])
-    filter.load(ConfigManual.SCHEDULER_PRIORITY)
+    filter.load(_build_scheduler_priority())
 
     @staticmethod
     def schedule(rule: ScheduleRule, pending: list["Function"]) -> list["Function"]:

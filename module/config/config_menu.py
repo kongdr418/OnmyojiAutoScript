@@ -44,6 +44,13 @@ class ConfigMenu:
         self.menu["Activity Task"] = ['ActivityShikigami', 'MartialTournament', 'MetaDemon', 'MetaDemonTicket', 'FrogBoss', 'FloatParade', 'Quiz', 'KittyShop', 'DyeTrials', 'GuguArtStudio']
         # 游戏辅助
         self.menu['gamehelper'] = ['AutoStory', 'ExplorationFight', 'BorrowShikigami', 'CustomTask', 'MultiAccount']
+        # 外置插件菜单（本地 plugins/ 存在时自动挂载）
+        from module.plugin_loader import get_plugin_menus
+        for _group, _items in get_plugin_menus().items():
+            _bucket = self.menu.setdefault(_group, [])
+            for _item in _items:
+                if _item not in _bucket:
+                    _bucket.append(_item)
         # 开发工具
         self.menu["Tools"] = ['Image Rule', 'Ocr Rule', 'Click Rule', 'Long Click Rule', 'Swipe Rule', 'List Rule']
 

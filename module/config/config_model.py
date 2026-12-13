@@ -590,6 +590,27 @@ class ConfigModel(ConfigBase):
         super().__init__(**data)
 
 
+def _attach_plugin_models() -> None:
+    from pydantic.fields import FieldInfo
+    from module.plugin_loader import get_plugin_models
+
+    plugin_models = get_plugin_models()
+    if not plugin_models:
+        return
+    for field_key, model_cls in plugin_models.items():
+        if field_key in ConfigModel.model_fields:
+            continue
+        ConfigModel.__annotations__[field_key] = model_cls
+        ConfigModel.model_fields[field_key] = FieldInfo(
+            annotation=model_cls,
+            default_factory=model_cls,
+        )
+    ConfigModel.model_rebuild(force=True)
+
+
+_attach_plugin_models()
+
+
 if __name__ == "__main__":
     try:
         c = ConfigModel("oas1")

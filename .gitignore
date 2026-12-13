@@ -52,6 +52,8 @@ openspec/
 .agents/
 skills-lock.json
 .codegraph/
+# local private plugins (never commit)
+plugins/
 
 
 # Created by .ignore support plugin (hsz.mobi)

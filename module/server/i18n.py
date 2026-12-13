@@ -7,13 +7,14 @@ class Addition:
     def load_additions(cls) -> dict:
         result = {}
         files: str = ['en-US', 'zh-CN']
+        from module.plugin_loader import get_plugin_i18n
         for file in files:
             file_path = Path.cwd() / 'assets' / 'i18n' / f'{file}.json'
             result[file] = {}
-            if not file_path.exists():
-                continue
-            with open(str(file_path), 'r', encoding='utf-8') as f:
-                result[file] = json.load(f)
+            if file_path.exists():
+                with open(str(file_path), 'r', encoding='utf-8') as f:
+                    result[file] = json.load(f)
+            result[file].update(get_plugin_i18n(file))
         return result
 
 

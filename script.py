@@ -434,6 +434,11 @@ class Script:
             self.device.screenshot()
             module_name = 'script_task'
             module_path = str(Path.cwd() / 'tasks' / command / (module_name + '.py'))
+            if not Path(module_path).is_file():
+                from module.plugin_loader import resolve_plugin_task_path
+                plugin_path = resolve_plugin_task_path(command)
+                if plugin_path:
+                    module_path = plugin_path
             logger.info(f'module_path: {module_path}, module_name: {module_name}')
             task_module = load_module(module_name, module_path)
             task_module.ScriptTask(config=self.config, device=self.device).run()
