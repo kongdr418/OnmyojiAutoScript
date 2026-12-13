@@ -246,10 +246,13 @@ def _query_selected(name, settings, store, identifier, activity):
                 raise ScrollError('device_changed', '账号来源设备发生变化，请重新读取账号', 409)
             alive = device.game_alive()
         if alive:
+            from module.scrolls.frida_reader import query_live_scrolls
             from module.plugin_loader import query_plugin_scrolls
             result = None
-            with query_stage(name, '扩展实时查询'):
-                result = query_plugin_scrolls(name, device.serial, activity, record, store.result())
+            with query_stage(name, '实时绘卷读取'):
+                result = query_live_scrolls(device, activity, record, store.result())
+                if result is None:
+                    result = query_plugin_scrolls(name, device.serial, activity, record, store.result())
             if isinstance(result, dict) and result.get('_role_mismatch'):
                 logger.info(f'绘卷查询 [{name}] 当前配置运行的角色与所选角色不同，使用所选凭证查询')
                 result = _independent_result(name, device, record, activity, confirmed_offline=True)
