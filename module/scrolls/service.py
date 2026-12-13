@@ -197,16 +197,14 @@ def _selected_memory_result(device, record, activity, *, cached_only=False, time
         raise ScrollError('game_restarted', '查询期间游戏进程发生变化，请重试', 409)
     if actual is None:
         raise ScrollError('identity_unreadable', '游戏正在运行，但无法确认在线角色，已停止查询以避免顶号，请保持角色登录后重试', 409)
-    if (actual.get('uid') != expected['uid'] or actual.get('user_id') != expected['user_id']
-            or str(actual.get('serverid')) != expected['serverid']):
+    if actual.get('uid') != expected['uid'] or actual.get('user_id') != expected['user_id']:
         raise ScrollError('role_mismatch', '所选角色与当前游戏中的角色不一致，已停止查询以避免顶号，请选择当前在线角色或关闭游戏后再查', 409)
     if snapshot is None:
         raise ScrollError('cache_unavailable', '所选角色在线，但未读到绘卷缓存，已停止查询；请在游戏内打开绘卷页面后重试', 409)
     identity = snapshot.get('_identity')
     if not identity:
         raise ScrollError('identity_unreadable', '未能校验当前游戏角色的绘卷对象，已停止查询以避免使用历史缓存，请重试', 409)
-    if (identity.get('role_id') != expected['user_id']
-            or str(identity.get('server_id')) != expected['serverid']):
+    if identity.get('role_id') != expected['user_id']:
         raise ScrollError('role_mismatch', '游戏缓存不属于所选角色，已停止查询，请重试', 409)
     return _memory_result(snapshot, identity, activity)
 
@@ -223,11 +221,12 @@ def _confirm_source_offline(device, record, activity):
     raise ScrollError('game_started', '所选账号已在线，请重新查询以读取游戏缓存', 409)
 
 
-def _independent_result(name, device, record, activity):
+def _independent_result(name, device, record, activity, confirmed_offline=False):
     account = record['account']
     with query_stage(name, '网关地址查询'):
         address = gate_address(account['serverid'])
-    _confirm_source_offline(device, record, activity)
+    if not confirmed_offline:
+        _confirm_source_offline(device, record, activity)
     try:
         with query_stage(name, '凭证查询及绘卷排行'):
             return query_details(account, address, strict_role=True, activity=activity)
@@ -247,22 +246,31 @@ def _query_selected(name, settings, store, identifier, activity):
                 raise ScrollError('device_changed', '账号来源设备发生变化，请重新读取账号', 409)
             alive = device.game_alive()
         if alive:
-            with query_stage(name, '读取游戏内存'):
-                try:
-                    result = _selected_memory_result(device, record, activity)
-                except ScrollError as error:
-                    if error.code != 'role_mismatch':
-                        raise
-                    logger.info(f'绘卷查询 [{name}] 当前配置运行的角色与所选角色不同，使用所选凭证查询')
-                    result = _independent_result(name, device, record, activity)
+            from module.plugin_loader import query_plugin_scrolls
+            result = None
+            with query_stage(name, '扩展实时查询'):
+                result = query_plugin_scrolls(name, device.serial, activity, record, store.result())
+            if isinstance(result, dict) and result.get('_role_mismatch'):
+                logger.info(f'绘卷查询 [{name}] 当前配置运行的角色与所选角色不同，使用所选凭证查询')
+                result = _independent_result(name, device, record, activity, confirmed_offline=True)
+            elif result is None:
+                with query_stage(name, '读取游戏内存'):
+                    try:
+                        result = _selected_memory_result(device, record, activity)
+                    except ScrollError as error:
+                        if error.code != 'role_mismatch':
+                            raise
+                        logger.info(f'绘卷查询 [{name}] 当前配置运行的角色与所选角色不同，使用所选凭证查询')
+                        result = _independent_result(name, device, record, activity)
         else:
             logger.info(f'绘卷查询 [{name}] 当前配置的游戏未运行，使用所选凭证查询')
             result = _independent_result(name, device, record, activity)
     identity = result['identity']
     if not activity.matches(result):
         raise ScrollError('activity_mismatch', '绘卷期次已变化，请重新查询')
-    if identity.get('role_id') != account['user_id'] or str(identity.get('server_id')) != account['serverid']:
-        raise ScrollError('role_mismatch', '服务器返回的角色或区服与所选账号不一致')
+    if identity.get('role_id') != account['user_id']:
+        raise ScrollError('role_mismatch', '服务器返回的角色与所选账号不一致')
+    identity['server_id'] = str(account['serverid'])
     identity['server_name'] = record['identity'].get('server_name', '')
     result = enrich_rankings(result, activity)
     if result.get('source') == 'game_memory':
@@ -306,9 +314,9 @@ def _supplement_rankings(name, selected, result, activity):
                 rankings = _independent_result(name, device, helper, activity)
             identity = rankings.get('identity', {})
             if (identity.get('role_id') != candidate.get('user_id')
-                    or str(identity.get('server_id')) != str(account['serverid'])
                     or not activity.matches(rankings)):
-                raise ValueError('补全排名的角色、区服或期次不匹配')
+                raise ValueError('补全排名的角色或期次不匹配')
+            rankings.setdefault('identity', {})['server_id'] = str(account['serverid'])
             enrich_rankings(rankings, activity)
             return enrich_rankings(result, activity)
         except (ScrollError, OSError, RuntimeError, ValueError, Timeout) as error:

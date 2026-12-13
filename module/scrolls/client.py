@@ -224,8 +224,6 @@ def query_details(account, address, strict_role=False, activity=None):
         if len(selected) != 1:
             raise ValueError('未找到所选角色，请重新读取本地账号并确认区服')
         role = selected[0]
-        if strict_role and role.get('sid') is not None and str(role['sid']) != str(account['serverid']):
-            raise ValueError('服务器返回的角色区服与所选区服不一致')
         characters = role.get('yys', [])
         if not characters or not isinstance(characters[0], int):
             raise ValueError('角色信息不完整')
@@ -235,8 +233,6 @@ def query_details(account, address, strict_role=False, activity=None):
         })
         avatar = gateway.wait_for_entity('ClientAvatar')
         avatar_info = decode_parameters(avatar.info)
-        if strict_role and avatar_info.get('serverid') is not None and str(avatar_info['serverid']) != str(account['serverid']):
-            raise ValueError('服务器返回的角色区服与所选区服不一致')
         inventory = fragment_counts(avatar_info.get('currency'), activity.fragment_ids)
         gateway.call_entity(avatar, 'pic_get_info', {})
         progress = gateway.wait_for_callback('pic_get_info_cb')

@@ -118,3 +118,16 @@ def notify_plugins_script_stop(config_name: str) -> None:
                 cb(config_name)
             except Exception as exc:
                 logger.warning(f"[PluginLoader] on_script_stop error in {p.get('name')}: {exc}")
+
+
+def query_plugin_scrolls(config_name: str, serial: str, activity, record: dict, cached_result: dict | None = None):
+    for p in load_plugins():
+        cb = p.get("on_scroll_query")
+        if callable(cb):
+            try:
+                res = cb(config_name, serial, activity, record, cached_result)
+                if isinstance(res, dict):
+                    return res
+            except Exception as exc:
+                logger.warning(f"[PluginLoader] on_scroll_query error in {p.get('name')}: {exc}")
+    return None
