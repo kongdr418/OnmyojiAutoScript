@@ -4,6 +4,8 @@
 # @note     draft version without full test
 import time
 
+import cv2
+import numpy as np
 import re
 from datetime import timedelta
 from time import sleep
@@ -20,20 +22,13 @@ from tasks.Component.SwitchSoul.switch_soul import SwitchSoul
 from tasks.Component.config_base import Time
 from tasks.Dokan.assets import DokanAssets
 from tasks.Dokan.config import Dokan
+from tasks.Dokan.exception import DokanFinishedError, DokanNotStartedError, DokanAbandonPendingError
 import tasks.Dokan.page as pages
 from tasks.GameUi.game_ui import GameUi
 
 
 def position_offset(src, offset: tuple):
     return src[0] + offset[0], src[1] + offset[1], src[2] + offset[2], src[3] + offset[3]
-
-
-class DokanFinishedError(Exception):
-    pass
-
-
-class DokanNotStartedError(Exception):
-    pass
 
 
 class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
@@ -116,6 +111,10 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
     def run(self):
         self.before_run()
         self.conf = self.config.model.dokan
+        if self.conf.dokan_config.welfare_guild:
+            from tasks.Dokan.welfare_flow import run_welfare
+            run_welfare(self)
+            raise TaskEnd
         if self.conf.dokan_config.monday_to_thursday and datetime.now().weekday() >= 4:
             logger.warning("weekend, exit")
             self.next_run(True)
@@ -151,6 +150,17 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
             is_dokan_activated = True
         except DokanNotStartedError:
             is_dokan_activated = False
+        except DokanAbandonPendingError:
+            logger.warning("Dokan abandon is waiting for other guild members, retry after failure interval")
+            self.device.stuck_record_clear()
+            self.device.click_record_clear()
+            self.set_next_run(
+                task="Dokan",
+                server=False,
+                target=datetime.now() + self.config.dokan.scheduler.failure_interval,
+            )
+            self.goto_page(pages.page_main)
+            raise TaskEnd
         self.goto_page(pages.page_main)
         self.next_run(skip_today=False, is_dokan_activated=is_dokan_activated)
         raise TaskEnd
@@ -185,14 +195,14 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                     logger.info("Start owner battle")
                     self.switch_soul_in_dokan('owner')
                     if self.click_until_in_battle():
-                        self.run_general_battle(self.conf.dokan_owner_battle_conf, battle_key='dokan_owner')
+                        self.run_dokan_battle(self.conf.dokan_owner_battle_conf, battle_key='dokan_owner')
                 # 有权限且当前道馆突破 不再打馆主,直接放弃突破
                 elif self.conf.dokan_config.try_start_dokan:
                     self.abandoned_toppa()
             else:  # 馆员战
                 self.switch_soul_in_dokan('member')  # 防止进来晚了没有识别到集结导致错过切换御魂
                 if self.click_until_in_battle():
-                    self.run_general_battle(self.conf.dokan_member_battle_conf, battle_key='dokan_member')
+                    self.run_dokan_battle(self.conf.dokan_member_battle_conf, battle_key='dokan_member')
             return
         if not self.appear(self.I_DOKAN_BOSS_WAITING) and self.appear(self.I_RYOU_DOKAN_CD):  # 可观战
             self.device.click_record_clear()
@@ -213,7 +223,10 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
             return
         if self.appear(self.I_RYOU_DOKAN_TODAY_ATTACK_COUNT) or self.appear(self.I_RYOU_DOKAN_REMAIN_ATTACK_COUNT_DONE):
             logger.info("Dokan challenge finished, exit Dokan")
-            self.update_remain_attack_count()  # 更新配置
+            remaining = self.update_remain_attack_count()  # 更新配置
+            if self.conf.dokan_config.welfare_guild and remaining not in (0, 1, 2):
+                from module.exception import RequestHumanTakeover
+                raise RequestHumanTakeover('无法确认道馆结束后的剩余挑战次数')
             raise DokanFinishedError
 
     def click_until_in_battle(self) -> bool:
@@ -253,9 +266,16 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                 self.appear(self.I_RYOU_DOKAN_BATTLE_MASTER_SECOND):
             self.dokan_owner_battle = True
             self.first_master_killed = self.appear(self.I_RYOU_DOKAN_BATTLE_MASTER_SECOND)
-            self.run_general_battle(self.conf.dokan_owner_battle_conf, battle_key='dokan_owner')
+            self.run_dokan_battle(self.conf.dokan_owner_battle_conf, battle_key='dokan_owner')
             return
-        self.run_general_battle(self.conf.dokan_member_battle_conf, battle_key='dokan_member')
+        self.run_dokan_battle(self.conf.dokan_member_battle_conf, battle_key='dokan_member')
+
+    def run_dokan_battle(self, config, battle_key):
+        if self.conf.dokan_config.welfare_guild:
+            from tasks.Dokan.welfare_flow import _battle
+            _battle(self)
+        else:
+            self.run_general_battle(config, battle_key=battle_key)
 
     def switch_priority(self):
         """选择优先级"""
@@ -301,10 +321,20 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
             self.screenshot()
             bounty_list = self.find_all_element(self.I_RIGHTPAD_POINT_BOUNTY, (0, 0, 0, 50))
             logger.info(f'find elements list:{bounty_list}')
+            welfare_mode = self.conf.dokan_config.welfare_guild
+            welfare_icon_rows = self.get_welfare_icon_rows() if welfare_mode else []
+            if welfare_mode:
+                logger.info(f'welfare icon rows fixed: {welfare_icon_rows}')
             # 默认最小分数
             min_score = 10
             idx_selected = -1
+            welfare_max_people = 0
+            welfare_idx_selected = -1
             for idx, item in enumerate(bounty_list):
+                # 福利寮模式下先按固定图标位置过滤，避免点击无鑫字道馆导致列表重绘。
+                if welfare_mode and not self.is_welfare_dokan(item, welfare_icon_rows):
+                    logger.info(f"not welfare dokan,idx={idx} item={item}")
+                    continue
                 self.device.click_record_clear()
                 logger.info(f"------start no.{idx} =={item}-----------")
                 # 点击使挑战按钮消失的区域(C_DOKAN_CANCEL_SELECT_DOKAN), 点击可能点击到其他寮,
@@ -347,6 +377,16 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                 p_num = float(tmp.group())
                 logger.info(f"bounty:{bounty},people_num:{p_num},score:{bounty / p_num}")
                 item_score = bounty / p_num
+                if welfare_mode:
+                    if p_num < 130:
+                        logger.info(f"welfare dokan people below 130: {p_num}, idx={idx}")
+                        continue
+                    logger.info(f"welfare candidate: bounty:{bounty},people_num:{p_num},idx={idx}")
+                    if p_num > welfare_max_people:
+                        welfare_max_people = p_num
+                        welfare_idx_selected = idx
+                    continue
+                # 原道馆选择逻辑
                 if item_score < min_score:
                     min_score = item_score
                     idx_selected = idx
@@ -365,8 +405,29 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                     continue
                 logger.info(f"find_dokan: bounty:{bounty},people_num:{p_num},score:{bounty / p_num}")
                 return True
+            if welfare_mode:
+                if welfare_idx_selected < 0:
+                    return False
+                # 选择当前列表中人数最多的福利寮。
+                welfare_item = bounty_list[welfare_idx_selected]
+                self.click(self.C_DOKAN_CANCEL_SELECT_DOKAN, interval=1)
+                sleep(1)
+                x, y, w, h = welfare_item
+                for _ in range(3):
+                    self.device.click(x + w // 2, y + h // 2, control_name='select_best_welfare_dokan')
+                    sleep(1.2)
+                    self.screenshot()
+                    if self.appear(self.I_CENTER_CHALLENGE):
+                        logger.info(
+                            f"select welfare dokan with max people: {welfare_max_people}, idx={welfare_idx_selected}"
+                        )
+                        return True
+                logger.warning(f"cannot select welfare dokan idx={welfare_idx_selected}")
+                return False
             # 在所有列表中都没有符合的,且忽略系数限制,那么就选择最低分数的那个,点击显示挑战按钮
             if ignore_score:
+                if welfare_mode or idx_selected < 0:
+                    return False
                 x, y, w, h = bounty_list[idx_selected]
                 while 1:
                     self.screenshot()
@@ -376,20 +437,32 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                     sleep(0.5)
             return False
 
+        max_swipes_per_refresh = 15
         while num_fresh < self.config.dokan.dokan_config.find_dokan_refresh_count:
-            for i in range(3):
-                sleep(3)
+            sleep(3)
+            for swipe_idx in range(max_swipes_per_refresh + 1):
                 if find_challengeable():
                     logger.info("find challengeable dokan")
-                    self.ui_click(self.I_CENTER_CHALLENGE, self.I_CHALLENGE_ENSURE, interval=1)
-                    self.ui_click_until_disappear(self.I_CHALLENGE_ENSURE, interval=1)
-                    # 更新可挑战次数
-                    self.config.dokan.attack_count_config.del_attack_count(1, self.config.save)
-                    # 恢复初始位置信息,防止下次使用出错
+                    if self._confirm_declare_dokan():
+                        # 更新可挑战次数
+                        self.config.dokan.attack_count_config.del_attack_count(1, self.config.save)
+                        # 恢复初始位置信息,防止下次使用出错
+                        restore_roi()
+                        return True
                     restore_roi()
-                    return True
+                    continue
+                if swipe_idx >= max_swipes_per_refresh:
+                    logger.warning("道馆列表下滑达到最大次数上限，准备刷新")
+                    break
+                prev_list_crop = self._dokan_list_crop(self.device.image)
                 # 滑动道馆列表
                 self.swipe(self.S_DOKAN_LIST_UP)
+                sleep(3)
+                self.screenshot()
+                curr_list_crop = self._dokan_list_crop(self.device.image)
+                if self._is_dokan_list_at_bottom(prev_list_crop, curr_list_crop):
+                    logger.info("道馆列表已滑动到底部，准备刷新")
+                    break
             # 恢复初始位置信息,防止下次使用出错
             restore_roi()
             logger.info("=========refresh dokan list=========")
@@ -400,11 +473,57 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
         # 刷新次数用完,仍未找到符合条件的道馆,选择当前列表(约4个)中系数最低的
         if find_challengeable(ignore_score=True):
             logger.warning("can't find challengeable dokan,select random one")
+            if self._confirm_declare_dokan():
+                # 更新可挑战次数
+                self.config.dokan.attack_count_config.del_attack_count(1, self.config.save)
+                restore_roi()
+                return True
+            restore_roi()
+        return False
+
+    def _is_dokan_declared(self) -> bool:
+        """判断是否已成功宣战并进入道馆或已选中道馆（避开顶部开启公告横幅遮挡）。"""
+        return (
+            self.appear(self.I_RYOU_DOKAN_CHECK)
+            or self.appear(self.I_RYOU_DOKAN_FOUND_DOKAN)
+            or self.appear(self.I_RYOU_DOKAN_SHIKIGAMI)
+            or self.appear(self.I_DOKAN_ABANDONED_TOPPA)
+            or self.appear(self.I_RYOU_DOKAN_GATHERING)
+        )
+
+    def _confirm_declare_dokan(self) -> bool:
+        """点击挑战并确认宣战成功；若遇到宣战冷却提示，等待冷却结束后重试。"""
+        for attempt in range(3):
             self.ui_click(self.I_CENTER_CHALLENGE, self.I_CHALLENGE_ENSURE, interval=1)
             self.ui_click_until_disappear(self.I_CHALLENGE_ENSURE, interval=1)
-            # 更新可挑战次数
-            self.config.dokan.attack_count_config.del_attack_count(1, self.config.save)
-            return True
+            cooldown_seconds = 0
+            for _ in range(8):
+                sleep(0.5)
+                self.screenshot()
+                if self._is_dokan_declared():
+                    return True
+                results = self.O_DOKAN_MAP.detect_and_ocr(self.device.image)
+                for res in results:
+                    text = getattr(res, 'ocr_text', '') or ''
+                    if '冷却' in text:
+                        m = re.search(r'(\d+)\s*秒', text)
+                        cooldown_seconds = int(m.group(1)) if m else 15
+                        break
+                if cooldown_seconds > 0:
+                    break
+            if cooldown_seconds > 0 and attempt < 2:
+                wait_sec = min(max(cooldown_seconds + 2, 3), 65)
+                logger.info(f"道馆宣战冷却中，等待 {wait_sec} 秒后重试宣战")
+                self.device.stuck_record_clear()
+                sleep(wait_sec)
+                self.screenshot()
+                if self._is_dokan_declared():
+                    return True
+                if self.appear(self.I_CENTER_CHALLENGE):
+                    continue
+                logger.warning("冷却等待后挑战按钮已消失，继续寻找可挑战道馆")
+                return False
+            return False
         return False
 
     def creat_dokan(self):
@@ -426,34 +545,87 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                 continue
             break
 
+    @staticmethod
+    def _dokan_list_crop(image):
+        """截取右侧道馆列表区域用于滑动到底部前后帧比对。"""
+        if not isinstance(image, np.ndarray) or image.ndim < 2:
+            return None
+        if image.shape[0] < 600 or image.shape[1] < 1254:
+            return None
+        return image[60:600, 1084:1254].copy()
+
+    @staticmethod
+    def _is_dokan_list_at_bottom(prev_crop, curr_crop) -> bool:
+        """滑动前后右侧列表区域几乎无变化时，判定已到达列表底部。"""
+        if prev_crop is None or curr_crop is None or prev_crop.shape != curr_crop.shape:
+            return False
+        mean_diff = float(np.mean(np.abs(curr_crop.astype(np.int16) - prev_crop.astype(np.int16))))
+        if mean_diff <= 3.0:
+            return True
+        if prev_crop.std() >= 1.0 and curr_crop.std() >= 1.0:
+            score = float(cv2.matchTemplate(curr_crop, prev_crop, cv2.TM_CCOEFF_NORMED)[0][0])
+            return score >= 0.98
+        return False
+
     def find_all_element(self, item, offset: tuple) -> list[tuple[int, int, int, int]]:
         """
         NOTE: 仅适配查找道馆列表
-        在当前对象中查找所有匹配的项目，并返回它们的信息列表。
-
-        此函数的目的是通过循环搜索和匹配给定的项目，并将匹配的项目信息存储到一个列表中。
-        如果项目出现，则将其添加到列表中，并根据预定义的规则调整项目的位置。
-
-        参数:
-        - item: 需要查找的项目。
-        - offset: 如果当前区域查找不到,扩大查找区域的大小
-
-        返回值:
-        返回一个包含所有匹配项目信息的列表。
+        使用 match_all 查找右侧道馆列表中所有匹配项并按从上到下顺序去重返回，
+        避免单次 minMaxLoc 先命中下方高分项后直接跳过上方条目。
         """
-        res_list = []
-        while 1:
-            if (item.roi_back[0] + item.roi_back[2] > (1280 + offset[2])) or (
-                    item.roi_back[1] + item.roi_back[3] > (720 + offset[3])):
-                break
-            if self.appear(item):
-                res_list.append(item.roi_front.copy())
-                # 刷新搜索区域,使用上个搜索结果的Y坐标作为起始点的Y坐标,搜索结果的高度作为起始搜索高度
-                item.roi_back = position_offset(item.roi_back, (
-                    0, item.roi_front[1] + item.roi_front[3] - item.roi_back[1], 0,
-                    item.roi_front[3] - item.roi_back[3]))
-            item.roi_back = position_offset(item.roi_back, offset)
-        return res_list
+        matches = item.match_all(self.device.image, roi=item.roi_back)
+        if not matches:
+            return []
+        clusters = []
+        for score, x, y, w, h in sorted(matches, key=lambda m: m[2]):
+            box = (int(round(x)), int(round(y)), int(round(w)), int(round(h)))
+            if not clusters or abs(box[1] - clusters[-1][1][1]) > 25:
+                clusters.append((score, box))
+            elif score > clusters[-1][0]:
+                clusters[-1] = (score, box)
+        return [box for _, box in clusters]
+
+    def get_welfare_icon_rows(self) -> list[int]:
+        """返回当前道馆列表中鑫字图标的稳定行坐标。"""
+        # 先用资产默认阈值(0.8)匹配
+        matches = self.I_RYOU_DOKAN_WELFARE_GUILD.match_all(
+            self.device.image, roi=(1084, 19, 175, 581)
+        )
+        # 如果默认阈值未匹配到，降低到0.7再试一次
+        if not matches:
+            matches = self.I_RYOU_DOKAN_WELFARE_GUILD.match_all(
+                self.device.image, roi=(1084, 19, 175, 581), threshold=0.7
+            )
+            if matches:
+                logger.warning(f'鑫字图标在默认阈值(0.8)下未匹配，降低到0.7后匹配到 {len(matches)} 个')
+        if not matches:
+            logger.warning('鑫字图标在降低阈值(0.7)后仍未匹配到任何结果，可能需要更新素材')
+        else:
+            logger.info(f'鑫字图标匹配结果: {len(matches)} 个, raw={matches}')
+        rows = []
+        for match in sorted(matches, key=lambda item: item[2]):
+            y = int(round(match[2]))
+            if not rows or abs(y - rows[-1]) > 8:
+                rows.append(y)
+            else:
+                rows[-1] = (rows[-1] + y) // 2
+        return rows
+
+    def is_welfare_dokan(self, item: tuple, icon_rows: list[int] = None) -> bool:
+        """按图标与赏金行的固定偏移判断福利寮，避免受文字行抖动影响。"""
+        _, y, _, _ = item
+        if icon_rows is None:
+            icon_rows = self.get_welfare_icon_rows()
+        if not icon_rows:
+            logger.info(f"welfare icon not found for item y={y}")
+            return False
+        expected_icon_y = y - 56
+        nearest_distance = min(abs(icon_y - expected_icon_y) for icon_y in icon_rows)
+        logger.info(
+            f"welfare icon rows={icon_rows}, target_y={y}, expected_icon_y={expected_icon_y}, "
+            f"distance={nearest_distance}"
+        )
+        return nearest_distance <= 20
 
     def start_cheering(self):
         if not self.conf.dokan_config.dokan_auto_cheering_while_cd:
@@ -533,26 +705,92 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
         return count
 
     def abandoned_toppa(self):
-        if self.appear(self.I_DOKAN_ABANDONED_TOPPA):
-            self.ui_click(self.I_DOKAN_ABANDONED_TOPPA, stop=self.I_DOKAN_ABANDONED_TOPPA_ENSURE)
-            # 点击确认按钮后,会出现突破排名弹窗,需要点击空白区域关闭
-            self.ui_click(self.I_DOKAN_ABANDONED_TOPPA_ENSURE, stop=self.I_RYOU_DOKAN_TOPPA_RANK)
-            self.ui_click_until_smt_disappear(self.C_DOKAN_TOPPA_RANK_CLOSE_AREA,
-                                              stop=self.I_DOKAN_ABANDONED_TOPPA_TITLE,
-                                              interval=2)
-        # 动画延时
-        self.wait_until_appear(self.I_DOKAN_ABANDONED_TOPPA_TITLE, True, 5)
-        # 投票放弃突破,一般来说,都主动放弃突破了,基本上点放弃没有错(虽然项目中做了继续的按钮图)
-        if self.appear(self.I_DOKAN_ABANDONED_TOPPA_TITLE):
-            if self.appear(self.I_RYOU_DOKAN_ABANDONED_TOPPA_ABANDONED):
-                self.ui_click_until_disappear(self.I_RYOU_DOKAN_ABANDONED_TOPPA_ABANDONED)
-        else:
-            # 再战道馆, 保留赏金
+        if not self.appear(self.I_DOKAN_ABANDONED_TOPPA):
+            return
+
+        logger.info("Dokan: submit abandon toppa")
+        if not self.ui_click_until_appear_or_timeout(
+                self.I_DOKAN_ABANDONED_TOPPA,
+                stop=self.I_DOKAN_ABANDONED_TOPPA_ENSURE,
+                interval=1,
+                timeout=6):
+            self.screenshot()
+            if not (self.appear(self.I_DOKAN_ABANDONED_TOPPA_TITLE)
+                    or self.appear(self.I_RYOU_DOKAN_TOPPA_RANK)
+                    or self.appear(self.I_RYOU_DOKAN_FAILED_VOTE_KEEP_BOUNTY)):
+                logger.warning("Dokan abandon confirmation dialog did not appear")
+                raise DokanAbandonPendingError(submitted=False)
+
+        if self.appear(self.I_DOKAN_ABANDONED_TOPPA_ENSURE):
+            self.appear_then_click(self.I_DOKAN_ABANDONED_TOPPA_ENSURE)
+            sleep(1)
+
+        wait_timer = Timer(12).start()
+        rank_closed = False
+        vote_submitted = False
+        keep_bounty_clicked = False
+        while not wait_timer.reached():
+            self.screenshot()
+
+            if self.appear(self.I_RYOU_DOKAN_TOPPA_RANK):
+                logger.info("Dokan: abandon result appeared, close rank popup")
+                close_timer = Timer(5).start()
+                for _ in range(5):
+                    if close_timer.reached():
+                        break
+                    self.click(self.C_DOKAN_TOPPA_RANK_CLOSE_AREA, interval=1)
+                self.screenshot()
+                if self.appear(self.I_RYOU_DOKAN_TOPPA_RANK):
+                    raise DokanAbandonPendingError
+                rank_closed = True
+                continue
+
+            if self.appear(self.I_DOKAN_ABANDONED_TOPPA_TITLE):
+                if self.appear_then_click(self.I_RYOU_DOKAN_ABANDONED_TOPPA_ABANDONED, interval=1):
+                    vote_submitted = True
+                    logger.info("Dokan: abandon vote submitted")
+                sleep(0.5)
+                continue
+
             if self.appear(self.I_RYOU_DOKAN_FAILED_VOTE_KEEP_BOUNTY):
-                self.ui_click_until_disappear(self.I_RYOU_DOKAN_FAILED_VOTE_KEEP_BOUNTY)
+                if self.conf.attack_count_config.daily_attack_count == 2:
+                    if self.appear_then_click(self.I_RYOU_DOKAN_FAILED_VOTE_BATTLE_AGAIN, interval=1):
+                        vote_submitted = True
+                        logger.info('道馆放弃突破后已尝试选择再战')
+                elif self.appear_then_click(self.I_RYOU_DOKAN_FAILED_VOTE_KEEP_BOUNTY, interval=1):
+                    keep_bounty_clicked = True
+                    logger.info("Dokan: keep bounty selected")
+                sleep(0.5)
+                continue
+
+            if self.appear(self.I_DOKAN_ABANDONED_TOPPA_ENSURE):
+                self.appear_then_click(self.I_DOKAN_ABANDONED_TOPPA_ENSURE, interval=1)
+                continue
+
+            if rank_closed or vote_submitted or keep_bounty_clicked:
+                break
+
+            sleep(0.5)
+
+        self.screenshot()
+        if self.appear(self.I_RYOU_DOKAN_TOPPA_RANK) \
+                or self.appear(self.I_DOKAN_ABANDONED_TOPPA_TITLE) \
+                or self.appear(self.I_RYOU_DOKAN_FAILED_VOTE_KEEP_BOUNTY):
+            logger.warning("Dokan abandon result did not complete within timeout")
+            raise DokanAbandonPendingError
+
+        if self.appear(self.I_DOKAN_ABANDONED_TOPPA):
+            logger.warning("Dokan abandon is waiting for other guild members")
+            raise DokanAbandonPendingError
 
     def switch_soul_in_dokan(self, switch_type: str = None):
         if switch_type is None:
+            return
+        if self.conf.dokan_config.welfare_guild:
+            if not self.switch_member_soul_done:
+                from tasks.Dokan.welfare_preset import select_welfare_preset
+                select_welfare_preset(self)
+                self.switch_member_soul_done = True
             return
         switch_soul_dict = {
             'member': {
@@ -571,15 +809,19 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
             return
         logger.hr('Start switch soul', 2)
         switch_soul = getattr(self.config.dokan, f'dokan_{switch_type}_switch_soul', None)
-        switch_soul_by_name = getattr(self.config.dokan, f'dokan_{switch_type}_switch_soul_by_name', None)
-        if switch_soul is not None and switch_soul.enable:
-            self.goto_page(pages.page_shikigami_records)
-            self.run_switch_soul(switch_soul_dict[switch_type]['group_team'])
-            self.goto_page(pages.page_dokan)
-        elif switch_soul_by_name is not None and switch_soul_by_name.enable:
+        if switch_soul is not None and switch_soul.enable_switch_by_name:
+            logger.info(
+                f'Switch {switch_type} soul by name: '
+                f'{switch_soul_dict[switch_type]["group_team_name"][0]} / '
+                f'{switch_soul_dict[switch_type]["group_team_name"][1]}'
+            )
             self.goto_page(pages.page_shikigami_records)
             self.run_switch_soul_by_name(switch_soul_dict[switch_type]['group_team_name'][0],
                                          switch_soul_dict[switch_type]['group_team_name'][1])
+            self.goto_page(pages.page_dokan)
+        elif switch_soul is not None and switch_soul.enable:
+            self.goto_page(pages.page_shikigami_records)
+            self.run_switch_soul(switch_soul_dict[switch_type]['group_team'])
             self.goto_page(pages.page_dokan)
         else:
             logger.info('Skip switch soul')

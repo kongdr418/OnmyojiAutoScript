@@ -321,6 +321,11 @@ class ScriptRuntimeController:
         """
         if task == 'Restart':
             return ScriptRuntimeDecision.READY
+        from tasks.Dokan.welfare_checkpoint import pending_welfare, validate_welfare
+        if task == 'Dokan' and pending_welfare(self.config):
+            validate_welfare(self.config)
+            self._ensure_emulator_running('恢复福利寮道馆时启动模拟器')
+            return ScriptRuntimeDecision.READY
 
         wait_decision = self._wait_for_server_update_window(f'task `{task}` preparation')
         if wait_decision is not ScriptRuntimeDecision.READY:

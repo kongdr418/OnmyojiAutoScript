@@ -1,11 +1,14 @@
 # This Python file uses the following encoding: utf-8
 # @author runhey
 # github https://github.com/runhey
+from time import sleep
+
 from module.base.timer import Timer
 from module.exception import RequestHumanTakeover, GameTooManyClickError, GameStuckError
 from module.logger import logger
 from tasks.GameUi.assets import GameUiAssets
 from tasks.GameUi.chess_battle import ChessBattleNavigationMixin
+from tasks.GlobalGame.assets import GlobalGameAssets
 from tasks.Restart.assets import RestartAssets
 from tasks.base_task import BaseTask
 
@@ -17,21 +20,24 @@ class LoginService(
     GameUiAssets,
 ):
     character: str
+    battle_resume_prompt: bool = False
 
     def __init__(self, *wargs, **kwargs):
         super().__init__(*wargs, **kwargs)
         self.character = self.config.restart.login_character_config.character
         self.O_LOGIN_SPECIFIC_SERVE.keyword = self.character
 
-    def _app_handle_login(self) -> bool:
+    def _app_handle_login(self, preserve_battle: bool = False) -> bool:
         """
         最终是在庭院界面
         :return:
         """
+        self.battle_resume_prompt = False
         logger.hr('App login')
         self.device.stuck_record_add('LOGIN_CHECK')
 
         confirm_timer = Timer(1.5, count=2).start()
+        battle_confirm_timer = Timer(3)
         orientation_timer = Timer(10)
         skip_login_animation = True
         skip_click_mx_cnt = 5
@@ -64,9 +70,26 @@ class LoginService(
                 )
                 self.return_to_chess_lobby()
                 return True
-            if self.appear_then_click(self.I_CANCEL_BATTLE, interval=0.8):
-                logger.info('Cancel continue battle')
+            if self.appear(self.I_CANCEL_BATTLE):
+                if preserve_battle:
+                    self.battle_resume_prompt = True
+                    if not battle_confirm_timer.started():
+                        battle_confirm_timer.start()
+                    if self.appear_then_click(GlobalGameAssets.I_UI_CONFIRM_SAMLL, interval=0.8):
+                        logger.info('Confirm continue battle')
+                        return True
+                    if self.appear_then_click(GlobalGameAssets.I_UI_CONFIRM, interval=0.8):
+                        logger.info('Confirm continue battle')
+                        return True
+                    if battle_confirm_timer.reached():
+                        logger.warning('Continue battle confirm button not found')
+                        raise RequestHumanTakeover('无法确认继续战斗，保留当前弹窗')
+                    sleep(0.2)
+                    continue
+                if self.appear_then_click(self.I_CANCEL_BATTLE, interval=0.8):
+                    logger.info('Cancel continue battle')
                 continue
+            battle_confirm_timer = Timer(3)
             if self.appear(self.I_CHECK_MAIN, interval=0.2) and not self.appear(self.I_MAIN_GOTO_SHIKIGAMI_RECORDS):
                 logger.info('The main had already appeared, but shikigami records had not yet appeared')
                 skip_login_animation = False
@@ -155,14 +178,16 @@ class LoginService(
 
         return login_success
 
-    def app_handle_login(self) -> bool:
+    def app_handle_login(self, preserve_battle: bool = False) -> bool:
         self.device.stuck_record_clear()
         self.device.click_record_clear()
         try:
-            self._app_handle_login()
+            self._app_handle_login(preserve_battle=preserve_battle)
             return True
         except (GameTooManyClickError, GameStuckError) as e:
             logger.warning(e)
+            if preserve_battle:
+                raise RequestHumanTakeover('登录未完成，保留当前战斗现场') from e
             self.device.app_stop()
             self.device.app_start()
 

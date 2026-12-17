@@ -538,5 +538,14 @@
     "method": "Template matching",
     "threshold": 0.8,
     "description": "助威灰色不可点击"
+  },
+  {
+    "itemName": "ryou_dokan_welfare_guild",
+    "imageName": "res_ryou_dokan_welfare_guild.png",
+    "roiFront": "1084,19,70,55",
+    "roiBack": "1084,19,175,581",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "查找道馆时,右侧道馆列表中的福利寮标识"
   }
 ]

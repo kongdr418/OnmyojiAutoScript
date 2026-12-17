@@ -513,6 +513,14 @@ class ConfigModel(ConfigBase):
             logger.info(f"reset_task_datetime={date_time}")
             self.reset_datetime_for_all_enabled_tasks(date_time)
 
+        if task == "dokan" and group == "dokan_config" and argument == "reset_welfare_progress" and value is True:
+            from tasks.Dokan.config import WelfareProgress
+            self.dokan.welfare_progress = WelfareProgress()
+            self.dokan.dokan_config.reset_welfare_progress = False
+            logger.info(f"[{self.config_name}] 已清除福利寮断点进度")
+            self.save()
+            return True
+
         # 设置参数
         try:
             if entry or isinstance(task_object, ExplorationFight) or getattr(task_object, 'settings_layout', None):

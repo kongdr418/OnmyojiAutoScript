@@ -1995,7 +1995,9 @@
       "find_dokan_score": 4.6,
       "min_people_num": -1,
       "min_bounty": 0,
-      "find_dokan_refresh_count": 7
+      "find_dokan_refresh_count": 7,
+      "welfare_guild": false,
+      "reset_welfare_progress": false
     },
     "dokan_member_battle_conf": {
       "lock_team_enable": false,

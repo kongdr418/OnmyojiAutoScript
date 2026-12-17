@@ -328,6 +328,17 @@ class Script:
         :return:
         """
         while True:
+            from tasks.Dokan.welfare_checkpoint import pending_welfare, validate_welfare
+            if (pending_welfare(self.config)
+                    and self.config.dokan.scheduler.enable
+                    and self.config.dokan.scheduler.next_run <= datetime.now()):
+                validate_welfare(self.config)
+                from module.config.config import Function
+                self.config.task = Function('dokan', {'scheduler': {
+                    'enable': True, 'next_run': datetime.now(), 'priority': 0,
+                }})
+                logger.info('恢复未完成的福利寮道馆进程')
+                return 'Dokan'
             cooperation = getattr(self, '_cooperation_runtime', None)
             if cooperation is not None:
                 cooperation.wake_next(self.config, task_filter='MetaDemonTicket')
@@ -493,6 +504,9 @@ class Script:
                 self.ensure_cooperation_runtime()
                 # Get task
                 task = self.get_next_task()
+                from module.config.utils import device_activity_key
+                from tasks.Dokan.welfare_checkpoint import protect_other_sessions
+                protect_other_sessions(self.config_name, device_activity_key(self.config))
                 # Skip first restart
                 if self.is_first_task and task == 'Restart':
                     logger.info('Skip task `Restart` at scheduler start')

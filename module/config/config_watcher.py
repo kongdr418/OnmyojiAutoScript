@@ -28,6 +28,10 @@ class ConfigWatcher:
         mtime = datetime.fromtimestamp(timestamp).replace(microsecond=0)
         return mtime
 
+    def get_mtime_ns(self) -> int:
+        """返回配置文件纳秒级修改时间，供等待流程发现配置被修改。"""
+        return os.stat(filepath_config(self.config_name)).st_mtime_ns
+
     def should_reload(self) -> bool:
         """
         Returns:

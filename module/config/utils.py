@@ -331,5 +331,10 @@ def deep_pop(d, keys, default=None):
 
 
 
+def device_activity_key(config) -> str:
+    """获取设备活动互斥键；未启用桌面模式时沿用原设备序列号。"""
+    return str(config.script.device.serial)
+
+
 if __name__ == '__main__':
     print(parse_tomorrow_server("09:01:00"))

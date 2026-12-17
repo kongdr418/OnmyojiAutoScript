@@ -77,5 +77,9 @@
   "start_chapter": "Start chapter",
   "end_chapter": "End chapter",
   "discover_monsters": "Discover monsters",
-  "BorrowShikigami": "Level 15 Account Setup"
+  "BorrowShikigami": "Level 15 Account Setup",
+  "welfare_guild": "Welfare Guild",
+  "welfare_guild_help": "Only pick guilds marked with the welfare icon and at least 130 defenders. Member soul switching supports by-name, by-index, or disabled (skip). After preparing the battle the game is closed automatically: first wait 8 minutes for a new guild, 2 minutes for a resumed one. After re-login, abandon the current Dokan and follow the daily attack count. Mailbox is not checked.",
+  "reset_welfare_progress": "Clear Welfare Checkpoint",
+  "reset_welfare_progress_help": "When a welfare Dokan run stops and asks for manual handling, enable this once to clear the checkpoint. Verify the remaining attacks in game first."
 }

@@ -567,5 +567,9 @@
   "enable_climb_ap100": "爬塔-百体",
   "enable_exp_main": "探索-主线",
   "enable_exp_encounter": "探索-遭遇战",
-  "enable_exp_branch": "探索-支线"
+  "enable_exp_branch": "探索-支线",
+  "welfare_guild": "福利寮",
+  "welfare_guild_help": "选择带“鑫”标识且防守人数不少于130的福利寮；馆员御魂支持按名称、按序号切换或关闭跳过。挑战并准备后会自动关闭游戏，每个新馆首次等待8分钟，同馆续战等待2分钟；重登回庭院后返回道馆放弃突破，按每日场数处理再战和剩余次数，不检查邮箱。",
+  "reset_welfare_progress": "清除福利寮断点",
+  "reset_welfare_progress_help": "当福利寮道馆因中断报需要人工处理时，开启一次即可立即清除断点进度并自动复位；请在游戏内核对剩余挑战次数后再重新启动道馆。"
 }

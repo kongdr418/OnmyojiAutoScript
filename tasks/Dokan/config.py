@@ -138,6 +138,10 @@ class DokanConfig(BaseModel):
     min_bounty: int = Field(default=0, description='min_bounty_help')
     # 单次查找道馆时,最大刷新次数.超过此次数后,若还未找到符合要求的,会随机选择一个道馆
     find_dokan_refresh_count: int = Field(default=7, description='find_dokan_refresh_count_help')
+    # 福利寮模式: 只选择带"鑫"标识且人数不少于 130 的道馆
+    welfare_guild: bool = Field(default=False, title='福利寮', description='welfare_guild_help')
+    # 一键清除福利寮断点（触发后自动复位）
+    reset_welfare_progress: bool = Field(default=False, title='清除福利寮断点', description='reset_welfare_progress_help')
 
 
 class DokanBattleConfig(GeneralBattleConfig):
@@ -149,6 +153,18 @@ class DokanBattleConfig(GeneralBattleConfig):
         return True
 
 
+class WelfareProgress(BaseModel):
+    # Internal checkpoint, persisted only when a welfare run starts.
+    stage: str = ''
+    serial: str = ''
+    character: str = ''
+    login_character: str = ''
+    day: str = ''
+    baseline: int = -1  # Legacy mail checkpoint field; no longer used for progression.
+    wait_seconds: int = 0
+    closed_at: str = ''
+
+
 class Dokan(ConfigBase):
     scheduler: Scheduler = Field(default_factory=Scheduler)
     dokan_config: DokanConfig = Field(default_factory=DokanConfig)
@@ -157,3 +173,6 @@ class Dokan(ConfigBase):
     dokan_member_switch_soul: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
     dokan_owner_switch_soul: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
     attack_count_config: AttackAccountConfig = Field(default_factory=AttackAccountConfig)
+    welfare_progress: WelfareProgress = Field(default_factory=WelfareProgress)
+
+    hide_fields = dynamic_hide('welfare_progress')

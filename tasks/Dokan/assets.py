@@ -160,6 +160,8 @@ class DokanAssets:
 	I_RYOU_DOKAN_CHEERING = RuleImage(roi_front=(65,601,71,33), roi_back=(44,568,112,100), threshold=0.8, method="Template matching", file="./tasks/Dokan/res/res_ryou_dokan_cheering.png")
 	# 助威灰色不可点击 
 	I_RYOU_DOKAN_CHEERING_GRAY = RuleImage(roi_front=(65,601,71,33), roi_back=(44,568,112,100), threshold=0.8, method="Template matching", file="./tasks/Dokan/res/res_ryou_dokan_cheering_gray.png")
+	# 查找道馆时,右侧道馆列表中的福利寮标识 
+	I_RYOU_DOKAN_WELFARE_GUILD = RuleImage(roi_front=(1084,19,70,55), roi_back=(1084,19,175,581), threshold=0.8, method="Template matching", file="./tasks/Dokan/res/res_ryou_dokan_welfare_guild.png")
 
 
 	# List Rule Assets
