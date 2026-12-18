@@ -1997,6 +1997,7 @@
       "min_bounty": 0,
       "find_dokan_refresh_count": 7,
       "welfare_guild": false,
+      "welfare_min_people_num": 130,
       "reset_welfare_progress": false
     },
     "dokan_member_battle_conf": {

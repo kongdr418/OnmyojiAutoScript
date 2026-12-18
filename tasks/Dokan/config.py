@@ -138,8 +138,10 @@ class DokanConfig(BaseModel):
     min_bounty: int = Field(default=0, description='min_bounty_help')
     # 单次查找道馆时,最大刷新次数.超过此次数后,若还未找到符合要求的,会随机选择一个道馆
     find_dokan_refresh_count: int = Field(default=7, description='find_dokan_refresh_count_help')
-    # 福利寮模式: 只选择带"鑫"标识且人数不少于 130 的道馆
+    # 福利寮模式: 只选择带"鑫"标识且人数不少于设定值的道馆
     welfare_guild: bool = Field(default=False, title='福利寮', description='welfare_guild_help')
+    # 福利寮最小防守人数限制（0表示不限制）
+    welfare_min_people_num: int = Field(default=130, ge=0, title='福利寮最小人数', description='welfare_min_people_num_help')
     # 一键清除福利寮断点（触发后自动复位）
     reset_welfare_progress: bool = Field(default=False, title='清除福利寮断点', description='reset_welfare_progress_help')
 

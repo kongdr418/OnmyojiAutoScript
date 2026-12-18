@@ -378,8 +378,9 @@ class ScriptTask(GameUi, SwitchSoul, GeneralBattle, DokanAssets):
                 logger.info(f"bounty:{bounty},people_num:{p_num},score:{bounty / p_num}")
                 item_score = bounty / p_num
                 if welfare_mode:
-                    if p_num < 130:
-                        logger.info(f"welfare dokan people below 130: {p_num}, idx={idx}")
+                    min_welfare_people = self.config.dokan.dokan_config.welfare_min_people_num
+                    if p_num < min_welfare_people:
+                        logger.info(f"welfare dokan people below {min_welfare_people}: {p_num}, idx={idx}")
                         continue
                     logger.info(f"welfare candidate: bounty:{bounty},people_num:{p_num},idx={idx}")
                     if p_num > welfare_max_people:
