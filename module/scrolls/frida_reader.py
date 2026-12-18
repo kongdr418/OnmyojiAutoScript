@@ -17,6 +17,9 @@ from module.logger import logger
 from module.scrolls.client import fragment_counts, progress_rows
 
 _OUT_FILE = '/data/local/tmp/oas_scroll_snap.json'
+_FRIDA_BIN = '/data/local/tmp/.sysd/logd_svc'
+_FRIDA_PROC = 'logd_svc'
+_FRIDA_REMOTE_PORT = 31942
 
 _AGENT_JS = r"""
 var MOD = 'libclient.so';
@@ -178,22 +181,42 @@ def _su_shell(adb_dev, cmd: str) -> str:
     return ''
 
 
-def _ensure_frida_ready(adb_dev) -> int | None:
-    # Check if frida-server is already running; if not, try starting from /data/local/tmp/frida-server*
-    pids = (_su_shell(adb_dev, 'pidof frida-server') or '').strip()
+def _stop_frida_daemon(adb_dev) -> None:
+    _su_shell(adb_dev, f'killall -9 {_FRIDA_PROC} frida-server frida-server2 re.frida.helper 2>/dev/null; pkill -9 -x {_FRIDA_PROC} 2>/dev/null; true')
+
+
+def _ensure_frida_ready(adb_dev) -> tuple[int | None, bool]:
+    """按需拉起改名后的服务端（仅监听 127.0.0.1:31942），返回 (local_port, started_by_us)。"""
+    # 自动清理旧版原名进程与残留路径
+    _su_shell(adb_dev, 'killall -9 frida-server frida-server2 re.frida.helper 2>/dev/null; true')
+    has_bin = (_su_shell(adb_dev, f'[ -f {_FRIDA_BIN} ] && echo YES || echo NO') or '').strip().endswith('YES')
+    if not has_bin:
+        legacy = (_su_shell(adb_dev, 'ls /data/local/tmp/frida-server* 2>/dev/null | head -n 1') or '').strip()
+        if legacy.startswith('/'):
+            legacy = legacy.splitlines()[0].strip()
+            _su_shell(adb_dev, f'mkdir -p /data/local/tmp/.sysd && mv {legacy} {_FRIDA_BIN} && chmod 755 {_FRIDA_BIN} && rm -f /data/local/tmp/frida-server* /data/local/tmp/frida.log 2>/dev/null')
+            has_bin = (_su_shell(adb_dev, f'[ -f {_FRIDA_BIN} ] && echo YES || echo NO') or '').strip().endswith('YES')
+    if not has_bin:
+        return None, False
+
+    pids = (_su_shell(adb_dev, f'pidof {_FRIDA_PROC}') or '').strip()
+    started_by_us = False
     if not pids:
-        fbin = (_su_shell(adb_dev, 'ls /data/local/tmp/frida-server* 2>/dev/null | head -n 1') or '').strip()
-        if fbin.startswith('/'):
-            fbin = fbin.splitlines()[0].strip()
-            _su_shell(adb_dev, f'chmod +x {fbin}; nohup {fbin} -l 0.0.0.0:27042 >/dev/null 2>&1 &')
-            time.sleep(0.8)
-            pids = (_su_shell(adb_dev, 'pidof frida-server') or '').strip()
+        _su_shell(adb_dev, f'chmod 755 {_FRIDA_BIN}; nohup {_FRIDA_BIN} -l 127.0.0.1:{_FRIDA_REMOTE_PORT} </dev/null >/dev/null 2>&1 &')
+        for _ in range(8):
+            time.sleep(0.25)
+            pids = (_su_shell(adb_dev, f'pidof {_FRIDA_PROC}') or '').strip()
+            if pids:
+                started_by_us = True
+                break
     if not pids:
-        return None
+        return None, False
     try:
-        return int(adb_dev.forward_port(27042))
+        return int(adb_dev.forward_port(_FRIDA_REMOTE_PORT)), started_by_us
     except Exception:
-        return None
+        if started_by_us:
+            _stop_frida_daemon(adb_dev)
+        return None, False
 
 
 def _game_pid(adb_dev, package: str) -> int | None:
@@ -215,12 +238,13 @@ def query_live_scrolls(device, activity, record: dict, cached_result: dict | Non
     except Exception:
         return None
 
+    started_by_us = False
     try:
         adb_dev = device.adb_client.device(serial=device.serial)
         pid = _game_pid(adb_dev, getattr(device, 'package', ''))
         if not pid:
             return None
-        local_port = _ensure_frida_ready(adb_dev)
+        local_port, started_by_us = _ensure_frida_ready(adb_dev)
         if not local_port:
             return None
     except Exception as exc:
@@ -282,6 +306,11 @@ def query_live_scrolls(device, activity, record: dict, cached_result: dict | Non
                     getattr(obj, fn)()
                 except Exception:
                     pass
+        if started_by_us:
+            try:
+                _stop_frida_daemon(adb_dev)
+            except Exception:
+                pass
 
     raw = (_su_shell(adb_dev, f'cat {_OUT_FILE} 2>/dev/null') or '').strip()
     if not raw.startswith('{'):
