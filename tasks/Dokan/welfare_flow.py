@@ -146,8 +146,8 @@ def _login(task):
             _save(task, 'battle')
             return
         if task.appear(task.I_MAIN_GOTO_SHIKIGAMI_RECORDS) or task.appear(task.I_ACT_LIST_EXPAND):
-            if task.appear(task.I_CHECK_TOWN) or _role(task, expected=progress.character) != progress.character:
-                raise RequestHumanTakeover('已运行游戏的角色或页面与记录不一致')
+            if task.appear(task.I_CHECK_TOWN):
+                raise RequestHumanTakeover('已运行游戏的页面与记录不一致')
             _save(task, 'abandon')
             return
         raise RequestHumanTakeover('重登前游戏已运行，请核对当前现场')
@@ -169,8 +169,6 @@ def _login(task):
         if task.appear(login.I_CANCEL_BATTLE) or task.appear(task.I_CHECK_TOWN):
             raise RequestHumanTakeover('登录后仍有未处理的页面或战斗提示')
         time.sleep(0.5)
-    if _role(task, expected=progress.character) != progress.character:
-        raise RequestHumanTakeover('重登后角色与开始时不一致')
     _save(task, 'abandon')
 
 
