@@ -6,6 +6,7 @@ from tasks.Component.SwitchAccount.assets import SwitchAccountAssets
 from tasks.Exploration.assets import ExplorationAssets
 from tasks.GameUi.action import conditional_action, sequence
 from tasks.GameUi.chess_battle import handle_chess_battle_page
+from tasks.GameUi.courtyard_verify import mark_courtyard_verify_pending, trigger_courtyard_verify
 from tasks.GameUi.draft_duel import leave_draft_duel
 from tasks.DraftDuel.assets import DraftDuelAssets
 from tasks.Pets.assets import PetsAssets
@@ -60,11 +61,12 @@ def handle_login_page(task) -> bool:
 
 # 登录页。
 page_login = Page(SwitchAccountAssets.I_CHECK_LOGIN_FORM, category="global")
-page_login.add_enter_success_hooks(handle_login_page)
+page_login.add_enter_success_hooks(mark_courtyard_verify_pending, handle_login_page)
 
 # 庭院主页(此处通过提高阈值来处理部分探索章节会识别成原始庭院的问题, 后续有其他更好方法需改善)
 page_main = Page(GameUiAssets.I_CHECK_MAIN, category="global")
 page_main.add_enter_success_hooks(
+    trigger_courtyard_verify,
     GameUiAssets.I_AD_CLOSE_RED, GlobalGameAssets.I_UI_BACK_RED, RestartAssets.I_CANCEL_BATTLE,
     conditional_action(RestartAssets.I_LOGIN_COURTYARD, RestartAssets.C_LOGIN_SCROLL_CLOSE_AREA),
 )

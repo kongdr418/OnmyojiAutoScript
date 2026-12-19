@@ -7,6 +7,7 @@ from tasks.Component.SwitchAccount.exit_game import ExitGame
 from tasks.Component.SwitchAccount.login_account import LoginAccount
 from tasks.Component.SwitchAccount.switch_account_config import AccountInfo
 from tasks.Component.Login.service import LoginService
+from tasks.GameUi.courtyard_verify import mark_courtyard_verify_pending
 from tasks.GameUi.game_ui import GameUi
 from tasks.GameUi.page import page_main, page_login
 
@@ -32,6 +33,7 @@ class SwitchAccount(LoginAccount, ExitGame, GameUi, SwitchAccountAssets):
         self.from_account_info = frm
 
     def switchAccount(self):
+        mark_courtyard_verify_pending(self)
         logger.info("start switchAccount %s-%s", self.to_account_info.character, self.to_account_info.svr)
         # 判断所处界面
         curPage = self.get_current_page()
