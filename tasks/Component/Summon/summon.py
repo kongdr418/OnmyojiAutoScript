@@ -122,6 +122,9 @@ class Summon(BaseTask, SummonAssets):
                 if self.appear(self.I_SM_CONFIRM_2, interval=0.6):
                     self.ui_click_until_disappear(self.I_SM_CONFIRM_2)
                     break
+                if self.ocr_appear_click(self.O_SM_CONTINUE, interval=1):
+                    self.wait_until_appear(self.I_BLUE_TICKET, wait_time=5)
+                    break
                 if self.appear(self.I_ONE_TICKET, interval=1):
                     # 某些时候会点击到 “语言召唤”
                     if self.appear_then_click(self.I_UI_CANCEL, interval=0.8):
