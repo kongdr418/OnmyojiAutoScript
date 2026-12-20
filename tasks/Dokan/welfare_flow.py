@@ -174,12 +174,17 @@ def _login(task):
 
 def _abandon(task):
     """Resolve the current Dokan after returning to the courtyard."""
+    def _at_map_without_dokan():
+        return (task.appear(task.I_RYOU_DOKAN_FINDING_DOKAN)
+                or task.appear(task.I_RYOU_DOKAN_REMAIN_ATTACK_COUNT_ZERO)
+                or task.appear(task.I_RYOU_DOKAN_REMAIN_ATTACK_COUNT_DONE))
+
     deadline = time.monotonic() + 120
     abandon_submitted = False
     while time.monotonic() < deadline:
         task.device.stuck_record_clear()
         task.screenshot()
-        if task.appear(task.I_RYOU_DOKAN_FINDING_DOKAN):
+        if _at_map_without_dokan():
             _save(task, 'map')
             return
         if task.appear(task.I_RYOU_DOKAN_FOUND_DOKAN):
@@ -199,15 +204,23 @@ def _abandon(task):
                     except DokanAbandonPendingError as exc:
                         abandon_submitted = getattr(exc, 'submitted', True)
                         logger.info('福利寮放弃突破尚未完成，继续等待并检查投票')
-            elif (task.appear(task.I_RYOU_DOKAN_TODAY_ATTACK_COUNT)
-                  or task.appear(task.I_RYOU_DOKAN_REMAIN_ATTACK_COUNT_DONE)):
+            elif task.appear(task.I_RYOU_DOKAN_TODAY_ATTACK_COUNT):
                 task.run_on_dokan()
             else:
                 task.goto_page(pages.page_dokan_map)
+                task.screenshot()
+                if _at_map_without_dokan():
+                    _save(task, 'map')
+                    return
         except DokanAbandonPendingError as exc:
             abandon_submitted = abandon_submitted or getattr(exc, 'submitted', True)
             logger.info('福利寮放弃突破尚未完成，继续等待并检查投票')
         time.sleep(1)
+    # Final check in case deadline elapsed right as navigation arrived at the map.
+    task.screenshot()
+    if _at_map_without_dokan():
+        _save(task, 'map')
+        return
     raise RequestHumanTakeover('福利寮放弃突破或再战结果未确认，保留当前进度')
 
 
