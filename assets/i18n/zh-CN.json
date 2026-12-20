@@ -185,7 +185,7 @@
   "auto_switch_shikigami": "自动切换式神",
   "guild_auto_switch_shikigami_help": "开启后会在式神经验全满后自动切换式神",
   "six_realms_type": "六道之门类型",
-  "six_realms_type_help": "月之海椒图: sp06+椒图+丑女+3水系\n孔雀国觉: 觉+老千0帝卷(4顺势)",
+  "six_realms_type_help": "月之海椒图: sp06+椒图+丑女+3水系\n孔雀国觉: 觉+老千0帝卷(4顺势)\n净佛刹茨木: 因须帝丑茨铃 直奔boss具体配队自行查询（仿造大妖威势与混沌/鏖战红标受「净佛刹仿造与小怪红标」开关控制）",
   "MoonSea": "月之海椒图",
   "PeacockKingdom": "孔雀国觉",
   "costume_shikigami_10": "今宵胧明",
@@ -573,5 +573,9 @@
   "welfare_min_people_num": "福利寮最小人数",
   "welfare_min_people_num_help": "开启福利寮模式时，要求带“鑫”标识道馆的最低防守人数（默认130，填0表示不限制人数）。",
   "reset_welfare_progress": "清除福利寮断点",
-  "reset_welfare_progress_help": "当福利寮道馆因中断报需要人工处理时，开启一次即可立即清除断点进度并自动复位；请在游戏内核对剩余挑战次数后再重新启动道馆。"
+  "reset_welfare_progress_help": "当福利寮道馆因中断报需要人工处理时，开启一次即可立即清除断点进度并自动复位；请在游戏内核对剩余挑战次数后再重新启动道馆。",
+  "PureBuddha": "净佛刹茨木",
+  "pb_switch_soul_conf": "净佛刹御魂切换",
+  "pb_mistery_imitate_enable": "净佛刹仿造与小怪红标",
+  "pb_mistery_imitate_enable_help": "开启后在净佛刹神秘之屿遇到仿造按钮时自动仿造「大妖威势」，并在混沌精英战与鏖战开局自动点击一次中间小怪红标；关闭则跳过仿造且不点击红标。"
 }

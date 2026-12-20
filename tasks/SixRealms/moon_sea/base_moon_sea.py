@@ -58,13 +58,15 @@ class BaseMoonSea(GeneralBattle, SixRealmsCommon):
             return BattleAction.CONTINUE
         if not context.is_win and self.appear_then_click(self.I_SR_DOUBLE_REWARD_CANCEL, interval=1.5):
             return BattleAction.CONTINUE
-        if self.appear(self.I_SR_CHECK_BUY_BOX): # 是否前往购买万相赐福
-            if self.appear_then_click(self.I_SR_NOT_TIP, interval=1.5) and self.appear_then_click(self.I_UI_CANCEL):
+        if self.appear(self.I_SR_CHECK_BUY_BOX):  # 是否前往购买万相赐福
+            # 勾选「不再提醒」模板可能不匹配，取消按钮必须单独点，不能短路
+            self.appear_then_click(self.I_SR_NOT_TIP, interval=1.5)
+            if self.appear_then_click(self.I_UI_CANCEL, interval=1.5):
                 return BattleAction.CONTINUE
         if self.appear(self.I_COIN, interval=2):
             self.coin_num += self.get_coin_num(self.I_COIN)
             logger.info(f'Current coin: {self.coin_num}')
-        self.click(pages.random_click(), interval=1.2)
+        self.click(pages.reward_random_click(), interval=1.2)
         if context.last_page != pages.page_reward:
             self.device.click_record_clear()
         return BattleAction.CONTINUE

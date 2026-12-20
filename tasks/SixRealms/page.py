@@ -23,7 +23,7 @@ def switch_moon_sea_shikigami(task) -> bool:
     task.ui_click(SixRealmsAssets.C_SR_SWITCH_SHIKIGAMI, SixRealmsAssets.I_MSHOUZU_SELECT, interval=1.5)
     return task.appear_then_click(SixRealmsAssets.I_MSHOUZU_SELECT)
 
-page_moon_sea = Page(SixRealmsAssets.I_SR_MOON_SEA_INFO)
+page_moon_sea = Page(SixRealmsAssets.I_SR_MOON_SEA_INFO, category="moon_sea")
 page_moon_sea.connect(page_six_gates, GlobalGameAssets.I_UI_BACK_BLUE, key="page_moon_sea->page_six_gates")
 page_six_gates.connect(page_moon_sea, GameUiAssets.I_CHECK_MOON_SEA, key="page_six_gates->page_moon_sea")
 page_moon_sea.add_enter_failure_hooks(handle_enter_moon_sea)
@@ -37,7 +37,7 @@ def handle_enter_peacock_kingdom(task) -> bool:
     task.ui_click(SixRealmsAssets.I_SR_SWITCH, SixRealmsAssets.I_SR_TO_PEACOCK_KINGDOM, interval=1.5)
     return task.appear_then_click(SixRealmsAssets.I_SR_TO_PEACOCK_KINGDOM)
 
-page_peacock_kingdom = Page(SixRealmsAssets.I_SR_PEACOCK_KINGDOM_INFO)
+page_peacock_kingdom = Page(SixRealmsAssets.I_SR_PEACOCK_KINGDOM_INFO, category="peacock_kingdom")
 page_peacock_kingdom.connect(page_six_gates, GlobalGameAssets.I_UI_BACK_BLUE, key="page_peacock_kingdom->page_six_gates")
 page_six_gates.connect(page_peacock_kingdom, GameUiAssets.I_CHECK_PEACOCK_KINGDOM, key="page_six_gates->page_peacock_kingdom")
 page_peacock_kingdom.add_enter_failure_hooks(handle_enter_peacock_kingdom)
@@ -75,7 +75,7 @@ def handle_enter_pure_buddha_realm(task) -> bool:
     task.ui_click(SixRealmsAssets.I_SR_SWITCH, SixRealmsAssets.I_SR_TO_PURE_BUDDHA_REALM, interval=1.5)
     return task.appear_then_click(SixRealmsAssets.I_SR_TO_PURE_BUDDHA_REALM)
 
-page_pure_buddha_realm = Page(SixRealmsAssets.I_SR_PURE_BUDDHA_REALM_INFO)
+page_pure_buddha_realm = Page(SixRealmsAssets.I_SR_PURE_BUDDHA_REALM_INFO, category="pure_buddha")
 page_pure_buddha_realm.connect(page_six_gates, GlobalGameAssets.I_UI_BACK_BLUE, key="page_pure_buddha_realm->page_six_gates")
 page_six_gates.connect(page_pure_buddha_realm, GameUiAssets.I_CHECK_PURE_BUDDHA_REALM, key="page_six_gates->page_pure_buddha_realm")
 page_pure_buddha_realm.add_enter_failure_hooks(handle_enter_pure_buddha_realm)

@@ -1,0 +1,229 @@
+[
+  {
+    "itemName": "pb_land_temper",
+    "imageName": "pb_land_temper.png",
+    "roiFront": "642,315,33,95",
+    "roiBack": "124,140,1013,515",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "淬炼之屿岛屿文字"
+  },
+  {
+    "itemName": "pb_land_shop",
+    "imageName": "pb_land_shop.png",
+    "roiFront": "642,344,32,94",
+    "roiBack": "124,140,1013,515",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "宁息之屿岛屿文字"
+  },
+  {
+    "itemName": "pb_land_chaos",
+    "imageName": "pb_land_chaos.png",
+    "roiFront": "711,381,30,89",
+    "roiBack": "124,140,1013,515",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "混沌之屿岛屿文字"
+  },
+  {
+    "itemName": "pb_land_mystery",
+    "imageName": "pb_land_mystery.png",
+    "roiFront": "905,401,30,90",
+    "roiBack": "124,140,1013,515",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "神秘之屿岛屿文字"
+  },
+  {
+    "itemName": "pb_land_fire",
+    "imageName": "pb_land_fire.png",
+    "roiFront": "371,396,28,88",
+    "roiBack": "124,140,1013,515",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "鏖战之屿岛屿文字"
+  },
+  {
+    "itemName": "pb_check_main",
+    "imageName": "pb_check_main.png",
+    "roiFront": "98,22,109,46",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "净佛刹主界面标志"
+  },
+  {
+    "itemName": "pb_title_battle",
+    "imageName": "pb_title_battle.png",
+    "roiFront": "95,22,75,45",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "鏖战之屿标题"
+  },
+  {
+    "itemName": "pb_title_chaos",
+    "imageName": "pb_title_chaos.png",
+    "roiFront": "95,22,73,45",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "混沌之屿标题"
+  },
+  {
+    "itemName": "pb_title_shop",
+    "imageName": "pb_title_shop.png",
+    "roiFront": "95,22,135,48",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "宁息之屿标题"
+  },
+  {
+    "itemName": "pb_title_mistery",
+    "imageName": "pb_title_mistery.png",
+    "roiFront": "95,22,75,45",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "神秘之屿标题"
+  },
+  {
+    "itemName": "pb_title_temper",
+    "imageName": "pb_title_temper.png",
+    "roiFront": "95,22,73,47",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "淬炼之屿标题"
+  },
+  {
+    "itemName": "pb_title_boss",
+    "imageName": "pb_title_boss.png",
+    "roiFront": "95,22,150,48",
+    "roiBack": "40,10,250,70",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "破魔伏诛BOSS标题"
+  },
+  {
+    "itemName": "pb_start",
+    "imageName": "pb_start.png",
+    "roiFront": "1135,586,84,88",
+    "roiBack": "1050,530,220,180",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "入口开启"
+  },
+  {
+    "itemName": "pb_confirm",
+    "imageName": "pb_confirm.png",
+    "roiFront": "1134,583,95,88",
+    "roiBack": "1050,530,220,180",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "选式神确定"
+  },
+  {
+    "itemName": "pb_open60",
+    "imageName": "pb_open60.png",
+    "roiFront": "1133,594,95,101",
+    "roiBack": "1050,530,220,180",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "布阵开启"
+  },
+  {
+    "itemName": "pb_battle_fire",
+    "imageName": "pb_battle_fire.png",
+    "roiFront": "1133,580,92,92",
+    "roiBack": "1050,530,220,180",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "挑战按钮"
+  },
+  {
+    "itemName": "pb_weapon_select",
+    "imageName": "pb_weapon_select.png",
+    "roiFront": "211,603,109,37",
+    "roiBack": "127,455,276,265",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "金刚杵选择按钮"
+  },
+  {
+    "itemName": "pb_skill_select",
+    "imageName": "pb_skill_select.png",
+    "roiFront": "898,551,120,44",
+    "roiBack": "837,502,243,143",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "大妖威势选择按钮"
+  },
+  {
+    "itemName": "pb_land_exit",
+    "imageName": "pb_land_exit.png",
+    "roiFront": "1187,629,59,58",
+    "roiBack": "1129,590,150,130",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "商店/幸运宝匣右下角离开按钮"
+  },
+  {
+    "itemName": "pb_elite_flag",
+    "imageName": "pb_elite_flag.png",
+    "roiFront": "617,191,39,41",
+    "roiBack": "472,144,393,301",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "混沌精英标签"
+  },
+  {
+    "itemName": "pb_mistery_skill_power",
+    "imageName": "pb_mistery_skill_power.png",
+    "roiFront": "841,197,50,39",
+    "roiBack": "811,162,105,106",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "神秘之屿仿造界面中「大妖威势」的图标"
+  },
+  {
+    "itemName": "pb_mistery_imitate",
+    "imageName": "pb_mistery_imitate.png",
+    "roiFront": "1154,610,82,82",
+    "roiBack": "1137,598,119,113",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "净佛刹的「仿造」按钮"
+  },
+  {
+    "itemName": "pb_continue",
+    "imageName": "pb_pb_continue.png",
+    "roiFront": "1135,586,84,88",
+    "roiBack": "1050,530,220,180",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": ""
+  }
+]

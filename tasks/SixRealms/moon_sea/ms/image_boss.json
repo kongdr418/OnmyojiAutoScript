@@ -6,24 +6,27 @@
     "roiBack": "1091,557,156,147",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "大boss挑战"
   },
   {
     "itemName": "boss_team_lock",
     "imageName": "ms_boss_team_lock.png",
-    "roiFront": "1139,493,21,21",
-    "roiBack": "1130,487,38,43",
+    "roiFront": "1129,530,21,15",
+    "roiBack": "1101,481,132,89",
     "method": "Template matching",
     "threshold": 0.95,
+    "profile": "High",
     "description": "description"
   },
   {
     "itemName": "boss_team_unlock",
     "imageName": "ms_boss_team_unlock.png",
-    "roiFront": "1138,497,22,21",
-    "roiBack": "1127,491,40,41",
+    "roiFront": "1129,528,19,18",
+    "roiBack": "1095,481,151,95",
     "method": "Template matching",
     "threshold": 0.95,
+    "profile": "High",
     "description": "description"
   },
   {
@@ -33,6 +36,7 @@
     "roiBack": "1113,5,136,62",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "description"
   },
   {
@@ -42,15 +46,17 @@
     "roiBack": "492,86,281,100",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "御神获得经验"
   },
   {
     "itemName": "boss_share",
     "imageName": "ms_boss_share.png",
     "roiFront": "1090,604,70,74",
-    "roiBack": "1074,587,100,100",
+    "roiBack": "1068,573,212,147",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "description"
   },
   {
@@ -60,6 +66,7 @@
     "roiBack": "53,70,273,278",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "结算的椒图"
   },
   {
@@ -69,6 +76,7 @@
     "roiBack": "409,390,212,100",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "description"
   },
   {
@@ -78,6 +86,7 @@
     "roiBack": "649,381,219,100",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "description"
   },
   {
@@ -87,6 +96,7 @@
     "roiBack": "829,597,103,104",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "boss备战"
   }
 ]
