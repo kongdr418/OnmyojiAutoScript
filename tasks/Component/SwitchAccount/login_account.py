@@ -34,6 +34,8 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         lastSvrList: list[str] = []
         while 1:
             self.screenshot()
+            if self.appear_then_click(self.I_SA_NEW_SVR_CANCEL, interval=1):
+                continue
             ocrRes = self.O_SA_SELECT_SVR_CHARACTER_LIST.detect_and_ocr(self.device.image)
             ocrSvrList = [res.ocr_text for res in ocrRes]
             for index, ocrSvrName in enumerate(ocrSvrList):
@@ -55,7 +57,13 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
                         ],
                         name="sa_select_svr_card",
                     )
-                    self.ui_click_until_disappear(tmpClick, stop=self.O_SA_CHECK_SELECT_SVR, interval=2)
+                    while 1:
+                        self.screenshot()
+                        if self.appear_then_click(self.I_SA_NEW_SVR_CANCEL, interval=1):
+                            continue
+                        if not self.ocr_appear(self.O_SA_CHECK_SELECT_SVR):
+                            return True
+                        self.click(tmpClick, interval=2)
                     return True
             if lastSvrList == ocrSvrList:
                 break
@@ -89,6 +97,8 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         lastCharacterNameList = []
         while 1:
             self.screenshot()
+            if self.appear_then_click(self.I_SA_NEW_SVR_CANCEL, interval=1):
+                continue
             ocrRes = self.O_SA_SELECT_SVR_CHARACTER_LIST.detect_and_ocr(self.device.image)
             # 去除角色等级数字
             characterNameList = [ocrResItem.ocr_text.lstrip('1234567890 ([<>])【】（）《》') for ocrResItem in ocrRes]

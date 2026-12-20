@@ -19,8 +19,8 @@
   },
   {
     "itemName": "sa_login_form_switch_svr_btn",
-    "roiFront": "550,510,280,35",
-    "roiBack": "550,510,280,35",
+    "roiFront": "725,512,55,28",
+    "roiBack": "725,512,55,28",
     "description": "登录界面-切换服务器按钮"
   },
   {

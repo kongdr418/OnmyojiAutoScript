@@ -115,5 +115,14 @@
     "method": "Template matching",
     "threshold": 0.8,
     "description": "判断是否在 选择服务器 界面的标志物 角色的服务器图标已经显示时"
+  },
+  {
+    "itemName": "sa_new_svr_cancel",
+    "imageName": "sa_new_svr_cancel.png",
+    "roiFront": "460,421,142,61",
+    "roiBack": "430,390,200,120",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "选择服务器界面-新服集结弹窗-取消按钮"
   }
 ]

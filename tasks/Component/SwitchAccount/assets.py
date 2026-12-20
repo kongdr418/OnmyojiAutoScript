@@ -19,7 +19,7 @@ class SwitchAccountAssets:
 	# 登录界面-用户中心按钮默认位置
 	C_SA_LOGIN_FORM_USER_CENTER = RuleClick(roi_front=(1210,230,40,40), roi_back=(1210,230,40,40), name="sa_login_form_user_center")
 	# 登录界面-切换服务器按钮
-	C_SA_LOGIN_FORM_SWITCH_SVR_BTN = RuleClick(roi_front=(550,510,280,35), roi_back=(550,510,280,35), name="sa_login_form_switch_svr_btn")
+	C_SA_LOGIN_FORM_SWITCH_SVR_BTN = RuleClick(roi_front=(725,512,55,28), roi_back=(725,512,55,28), name="sa_login_form_switch_svr_btn")
 	# 登录界面-进入游戏按钮
 	C_SA_LOGIN_FORM_ENTER_GAME_BTN = RuleClick(roi_front=(570,580,130,35), roi_back=(570,580,130,35), name="sa_login_form_enter_game_btn")
 	# 登录界面-选择服务器-底部账号信息展开后的区域
@@ -87,3 +87,5 @@ class SwitchAccountAssets:
 	I_SA_CHECK_SELECT_SVR_1 = RuleImage(roi_front=(213,133,181,60), roi_back=(210,128,185,68), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_check_select_svr_1.png")
 	# 判断是否在 选择服务器 界面的标志物 角色的服务器图标已经显示时
 	I_SA_CHECK_SELECT_SVR_2 = RuleImage(roi_front=(209,131,184,64), roi_back=(207,127,187,70), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/res_sa_check_select_svr_2.png")
+	# 选择服务器界面-新服集结弹窗-取消按钮
+	I_SA_NEW_SVR_CANCEL = RuleImage(roi_front=(460,421,142,61), roi_back=(430,390,200,120), threshold=0.8, method="Template matching", file="./tasks/Component/SwitchAccount/res/sa_new_svr_cancel.png")
