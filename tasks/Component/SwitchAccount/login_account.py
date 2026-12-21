@@ -19,6 +19,40 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         ocrRes = self.O_SA_LOGIN_FORM_SVR_NAME.ocr(self.device.image)
         return ocrRes
 
+    def _open_select_svr(self) -> bool:
+        """打开选择服务器界面，避免新账号刚登录时「切换」按钮短暂无响应导致连点超次。"""
+        for attempt in range(4):
+            self.screenshot()
+            if self.appear_then_click(self.I_SA_NEW_SVR_CANCEL, interval=1):
+                time.sleep(0.5)
+                continue
+            if self.ocr_appear(self.O_SA_CHECK_SELECT_SVR):
+                return True
+            self.click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, interval=1.5)
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                self.screenshot()
+                if self.appear_then_click(self.I_SA_NEW_SVR_CANCEL, interval=1):
+                    time.sleep(0.5)
+                    continue
+                if self.ocr_appear(self.O_SA_CHECK_SELECT_SVR):
+                    return True
+                time.sleep(0.4)
+            logger.warning("open select svr failed (attempt %d/4), retrying", attempt + 1)
+            # 若仍未响应，短暂等待后通过用户中心开关刷新一次登录界面
+            if attempt == 1:
+                self.click(self.C_SA_LOGIN_FORM_USER_CENTER, interval=1.5)
+                if self.wait_until_appear(self.I_SA_SWITCH_ACCOUNT_BTN, wait_time=3):
+                    self.ui_click_until_disappear(
+                        self.C_SA_LOGIN_FORM_USER_CENTER_CLOSE_BTN,
+                        interval=1,
+                        stop=self.I_SA_SWITCH_ACCOUNT_BTN,
+                    )
+                    time.sleep(1.5)
+            else:
+                time.sleep(1.5)
+        return False
+
     def switch_svr(self, svrName: str):
         """
             需保证账号已登录 且处于登录界面
@@ -28,7 +62,9 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         self.O_SA_LOGIN_FORM_SVR_NAME.keyword = svrName
         if self.ocr_appear(self.O_SA_LOGIN_FORM_SVR_NAME):
             return True
-        self.ui_click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, self.O_SA_CHECK_SELECT_SVR, 1.5)
+        if not self._open_select_svr():
+            logger.warning("failed to open select svr in switch_svr")
+            return False
 
         thresh = 0.5
         lastSvrList: list[str] = []
@@ -82,8 +118,10 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
         @rtype:
         """
         logger.info("start switch_character")
-        # 改成对比是否出现 已有角色 
-        self.ui_click(self.C_SA_LOGIN_FORM_SWITCH_SVR_BTN, self.O_SA_CHECK_SELECT_SVR)
+        # 改成对比是否出现 已有角色
+        if not self._open_select_svr():
+            logger.warning("failed to open select svr in switch_character")
+            return False
         # 展开底部角色列表,显示角色所属服务器
         self.screenshot()
         while (not self.appear(self.I_SA_CHECK_SELECT_SVR_2)) and self.appear(self.I_SA_CHECK_SELECT_SVR_1):
@@ -266,6 +304,8 @@ class LoginAccount(BaseTask, SwitchAccountAssets):
             if self.appear(self.I_SA_LOGIN_FORM_APPLE):
                 btn = self.I_SA_LOGIN_FORM_ANDROID if accountInfo.apple_or_android else self.I_SA_LOGIN_FORM_APPLE
                 self.ui_click_until_disappear(btn)
+                # 刚切换新账号后等待登录界面完成刷新再点「切换」
+                time.sleep(2.5)
                 isAccountLogon = True
                 continue
             # 处于选择账号界面
