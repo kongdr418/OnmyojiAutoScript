@@ -27,7 +27,7 @@ class SummonAssets:
 	# Ocr-description 
 	O_ONE_TICKET = RuleOcr(roi=(574,681,100,32), area=(574,681,100,32), mode="Single", method="Default", keyword="", name="one_ticket")
 	# 十连召唤结果-点击继续 
-	O_SM_CONTINUE = RuleOcr(roi=(520,620,240,75), area=(520,620,240,75), mode="Single", method="Default", keyword="继续", name="sm_continue")
+	O_SM_CONTINUE = RuleOcr(roi=(520,620,240,75), area=(520,620,240,75), mode="Full", method="Default", keyword="继续", name="sm_continue")
 
 
 	# Swipe Rule Assets

@@ -12,7 +12,7 @@
     "itemName": "sm_continue",
     "roiFront": "520,620,240,75",
     "roiBack": "520,620,240,75",
-    "mode": "Single",
+    "mode": "Full",
     "method": "Default",
     "keyword": "继续",
     "description": "十连召唤结果-点击继续"
