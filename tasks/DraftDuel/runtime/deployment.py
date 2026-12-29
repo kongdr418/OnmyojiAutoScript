@@ -1,21 +1,76 @@
 """倒计时推进上阵轮次、拖卡重试及锁定确认。"""
 
+import os
 import time
+from datetime import datetime
+
+import cv2
+import numpy as np
 
 from module.base.timer import Timer
 from module.logger import logger
 from tasks.DraftDuel.field_drag import drag_to_field
 from tasks.DraftDuel.strategy import plan_duel_lineup, plan_lineup
 from tasks.DraftDuel.matrix import score_team
+from tasks.DraftDuel.visual_cards import CARD_BOXES
 from tasks.DraftDuel.runtime.model_policy import recommend_lineup
 from tasks.DraftDuel.runtime.portrait_match import (
-    HAND_PORTRAIT_SCALE, HAND_PORTRAIT_THRESHOLDS, locate_portrait,
+    HAND_PORTRAIT_SCALE, HAND_PORTRAIT_THRESHOLDS,
+    locate_portrait, locate_portrait_multiscale,
 )
 
 
 class DraftDuelDeploymentMixin:
+    def _dump_hand_match_debug(self, target: str, face, best_score: float, best_scale: float, best_mode: str):
+        """主匹配未命中时保存一份现场图（每轮每目标仅存一次），便于复盘原因。"""
+        dumped = getattr(self, '_hand_debug_dumped', None)
+        if dumped is None:
+            dumped = set()
+            self._hand_debug_dumped = dumped
+        key = (getattr(self, '_field_round', -1), target)
+        if key in dumped:
+            return
+        dumped.add(key)
+        try:
+            out_dir = os.path.join('log', 'draft_duel_debug')
+            os.makedirs(out_dir, exist_ok=True)
+            ts = datetime.now().strftime('%Y%m%d_%H%M%S')
+            role = self._configured_role()
+            prefix = f'{ts}_{role}_r{getattr(self, "_field_round", 0) + 1}_{target}'
+
+            def _save_png(path, rgb_img):
+                ok, buf = cv2.imencode('.png', cv2.cvtColor(rgb_img, cv2.COLOR_RGB2BGR))
+                if ok:
+                    buf.tofile(path)
+
+            img = self.device.image
+            if img is not None and img.size:
+                _save_png(os.path.join(out_dir, f'{prefix}_full.png'), img)
+                x, y, w, h = (int(round(v)) for v in self.HAND_AREA)
+                hand_crop = img[max(0, y):max(0, y + h), max(0, x):max(0, x + w)]
+                if hand_crop.size:
+                    _save_png(os.path.join(out_dir, f'{prefix}_hand.png'), hand_crop)
+            if face is not None and face.size:
+                _save_png(os.path.join(out_dir, f'{prefix}_tpl.png'), face)
+            pairs = getattr(self, '_lobby_faces', None) or []
+            valid_faces = [f for _, f in pairs if f is not None and f.size]
+            if valid_faces:
+                max_h = max(f.shape[0] for f in valid_faces)
+                padded = [
+                    cv2.copyMakeBorder(f, 0, max_h - f.shape[0], 2, 2, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+                    for f in valid_faces
+                ]
+                strip = np.hstack(padded)
+                _save_png(os.path.join(out_dir, f'{prefix}_lobby5.png'), strip)
+            logger.info(
+                f'DraftDuel: saved hand match debug to {out_dir}/{prefix}_*.png '
+                f'(multiscale_best={best_score:.3f}@{best_scale:.2f}x/{best_mode})'
+            )
+        except Exception as e:
+            logger.warning(f'DraftDuel: failed to save hand match debug: {e}')
+
     def _locate_hand_portrait(self, face, target: str):
-        """同一帧逐级降低手牌匹配阈值；每次定位从最高阈值重新开始。"""
+        """手牌定位：主路径(1.60x逐级降阈) -> 宽范围多尺度/灰度兜底 -> 5x5排除法兜底。"""
         for threshold in HAND_PORTRAIT_THRESHOLDS:
             located = locate_portrait(
                 face, self.device.image, self.HAND_AREA,
@@ -28,6 +83,45 @@ class DraftDuelDeploymentMixin:
                         f'threshold {threshold:.2f}, score={located[1]:.3f}'
                     )
                 return located
+
+        # 兜底 1：宽范围多尺度(0.85~2.00) + 灰度图（应对不同式神头像裁剪比例差异/高亮/变暗）
+        located, best_score, best_scale, best_mode = locate_portrait_multiscale(
+            face, self.device.image, self.HAND_AREA,
+            threshold=HAND_PORTRAIT_THRESHOLDS[-1], use_gray=True,
+        )
+        if located is not None:
+            logger.info(
+                f'DraftDuel: {target} hand portrait matched via multiscale '
+                f'({best_mode}, scale={best_scale:.2f}), score={located[1]:.3f}'
+            )
+            return located
+
+        # 多尺度仍未命中时落盘留证
+        self._dump_hand_match_debug(target, face, best_score, best_scale, best_mode)
+
+        # 兜底 2：5 个手牌槽位在 1/2/3 轮位置固定（已上阵仅变灰），直接启用 5x5 反向多尺度 + 排除法
+        if len(getattr(self, '_lobby_faces', None) or []) == len(CARD_BOXES):
+            matched = self._match_hand_cards()
+            img_scale = self.device.image.shape[0] / 720.0
+            for slot, (name, score) in matched.items():
+                if name == target and 0 <= slot < len(CARD_BOXES):
+                    bx, by, bw, bh = CARD_BOXES[slot]
+                    box = (
+                        int(round(bx * img_scale)),
+                        int(round(by * img_scale)),
+                        int(round(bw * img_scale)),
+                        int(round(bh * img_scale)),
+                    )
+                    logger.info(
+                        f'DraftDuel: {target} hand portrait matched via elimination '
+                        f'slot={slot + 1}, score={score:.3f}'
+                    )
+                    return box, float(score)
+
+        logger.warning(
+            f'DraftDuel: {target} multiscale diagnostic best={best_score:.3f} '
+            f'at scale={best_scale:.2f} ({best_mode})'
+        )
         return None
 
     def _wait_slot_target(self, target: str):
@@ -126,6 +220,7 @@ class DraftDuelDeploymentMixin:
         self._field_clock_timer = Timer(1)
         self._prep_missing_frames = 0
         self._field_interrupted_by_settlement = False
+        self._hand_debug_dumped = set()
 
     def _update_field_clock(self):
         """两帧确认倒计时重置；epoch 是实际进入的上阵轮次（从 0 开始）。"""

@@ -63,6 +63,28 @@ PURE_FIRE_HERO_IDS = frozenset({
 EXTRA_DAMAGE_HERO_NAMES = frozenset({
     '百羽凤凰火', '大天狗·高天铁羽', '大天狗高天铁羽', '石长姬', '咲耶', '笼梦祸津神',
 })
+# Support / utility / slow-ramp heroes that carry a 'damage' tag in legacy CATALOG
+# but cannot serve as a team's primary DPS (should not bypass no_dps_pen / single_dps_pen).
+NON_MAIN_DPS_HERO_NAMES = frozenset({
+    '浮世青行灯',
+    '鲸汐千姬',
+    '鸦天狗',
+    '海坊主',
+    '食发鬼',
+    '鬼金羊',
+    '云间不见岳',
+    '千姬',
+    '辉夜姬',
+    '因幡辉夜姬',
+    '追月神',
+    '流光追月神',
+    '座敷童子',
+    '福悦座敷童子',
+    '晨晖惠比寿',
+    '晨辉惠比寿',
+    '神无月',
+    '思金神',
+})
 SHIRANUI_HERO_ID = 330  # 不知火
 # Gen 2.1 Deep-overrated trap heroes (Deep top-80 vs v5/real ~35% WR)
 DEEP_OVERRATED_TRAP_IDS = frozenset({
@@ -105,6 +127,8 @@ _BUNDLE = None
 
 def _is_damage_hero(name: str) -> bool:
     if not name:
+        return False
+    if name in NON_MAIN_DPS_HERO_NAMES or name.replace('·', '') in NON_MAIN_DPS_HERO_NAMES:
         return False
     if name in EXTRA_DAMAGE_HERO_NAMES:
         return True
