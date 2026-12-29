@@ -1,6 +1,6 @@
 from tasks.GameUi.action import sequence
 from tasks.GameUi.default_pages import (page_battle, page_battle_prepare, page_battle_result,
-                                        page_reward)
+                                        page_reward, random_click)
 from tasks.GameUi.matcher import all_of, any_of, not_
 from tasks.GameUi.page_definition import Page
 from tasks.GlobalGame.assets import GlobalGameAssets
